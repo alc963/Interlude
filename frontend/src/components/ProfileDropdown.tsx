@@ -76,7 +76,7 @@ export default function ProfileDropdown({ displayName = 'User', onLogout }: Prof
         aria-expanded={isOpen}
         aria-controls="profile-menu"
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-accent text-sm font-bold text-on-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         {initial}
       </button>
@@ -126,7 +126,7 @@ export default function ProfileDropdown({ displayName = 'User', onLogout }: Prof
               closeMenu()
               void onLogout()
             }}
-            className="block w-full rounded-md px-3 py-2 text-left text-sm text-text hover:bg-line focus:bg-line focus:outline-none"
+            className="block w-full cursor-pointer rounded-md px-3 py-2 text-left text-sm text-text hover:bg-line focus:bg-line focus:outline-none"
           >
             Log out
           </button>
