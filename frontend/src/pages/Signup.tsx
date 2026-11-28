@@ -35,6 +35,7 @@ export default function Signup() {
     {
       return setError(problem)
     } else {
+      setError(null);
       const used = await ApiBridge.username_check(username)
       if (used instanceof Response)
       {
