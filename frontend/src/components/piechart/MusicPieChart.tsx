@@ -1,13 +1,8 @@
 import { Pie, PieChart, Tooltip, type TooltipIndex } from 'recharts';
-import { getGenreColor } from '../../bridge/types/music';
-
-type ChartData = {
-  name: string;
-  value: number;
-};
+import { getGenreColor, getMoodColor, type PieSlice } from '../../bridge/types/music';
 
 type MusicPieChartProps = {
-  data: ChartData[];
+  data: PieSlice[];
   chartType: 'mood' | 'genre';
   isAnimationActive?: boolean;
   defaultIndex?: TooltipIndex;
@@ -22,7 +17,7 @@ export default function MusicPieChart({
 
   const coloredData = chartType === 'genre' ?
     data.map((items) => ({ ...items, fill: getGenreColor(items.name) })) :
-    data.map((items) => ({ ...items, fill: '#FFFFFF' }));
+    data.map((items) => ({ ...items, fill: getMoodColor(items.name) }));
 
   return (
     <PieChart style={{ width: '100%', maxWidth: '500px', maxHeight: '80vh', aspectRatio: 2 }} responsive>
