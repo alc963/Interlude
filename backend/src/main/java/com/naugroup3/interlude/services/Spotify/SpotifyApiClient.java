@@ -12,6 +12,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import com.naugroup3.interlude.models.spotify.CurrentlyPlayingResponse;
 import com.naugroup3.interlude.models.spotify.RecentlyPlayedResponse;
+import com.naugroup3.interlude.models.spotify.SpotifyFullArtist;
 import com.naugroup3.interlude.models.spotify.SpotifyTrack;
 import com.naugroup3.interlude.models.spotify.SpotifyTracksFetchedEvent;
 
@@ -77,6 +78,23 @@ public class SpotifyApiClient {
                 .toList());
         }
         return response;
+    }
+
+    public SpotifyFullArtist getArtist(String accessToken, String artistId) {
+        return get(accessToken, "/artists/" + artistId, SpotifyFullArtist.class);
+    }
+
+    public SpotifyTrack getTrack(String accessToken, String trackId) {
+        return get(accessToken, "/tracks/" + trackId, SpotifyTrack.class);
+    }
+
+    private <T> T get(String accessToken, String path, Class<T> type) {
+        final String uri = UriComponentsBuilder.fromUriString(API_URL + path).encode().toUriString();
+        return restClient.get()
+            .uri(URI.create(uri))
+            .headers(headers -> headers.setBearerAuth(accessToken))
+            .retrieve()
+            .body(type);
     }
 
     private void publish_tracks(List<SpotifyTrack> tracks) {
