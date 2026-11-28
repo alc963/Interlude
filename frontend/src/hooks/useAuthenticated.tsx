@@ -22,7 +22,7 @@ export default function useAuthenticated() {
 
     void syncAuth();
 
-    local_storage_listen((key) => {
+    const unlisten = local_storage_listen((key) => {
       if (key === JWT_LOCAL_STORAGE_KEY) {
         void syncAuth();
       }
@@ -30,6 +30,7 @@ export default function useAuthenticated() {
 
     return () => {
       active = false;
+      unlisten();
     };
   }, []);
 
