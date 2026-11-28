@@ -1,4 +1,4 @@
-import type { TopArtistsWithSummary } from './types/interlude';
+import type { TopArtistsWithSummary, TopMoodsResponse } from './types/interlude';
 
 const mockArtists = [
     { id: 'artist-1', name: 'Mira Vale', color: '264653' },
@@ -38,3 +38,17 @@ export const mockTopArtistSummary: TopArtistsWithSummary = mockArtists.map((mock
 
     return { artist, tracks, albums };
 });
+
+// TODO(backend): remove once GET /me/top/moods exists (see MOCK_TOP_MOODS in api_bridge.ts)
+export const mockTopMoods: TopMoodsResponse = [
+    { mood: 'Upbeat/Moderate', playCount: 142 },
+    { mood: 'Ambient/Chill', playCount: 97 },
+    { mood: 'House/Dance', playCount: 81 },
+    { mood: 'Melancholic/Sad', playCount: 54 },
+    { mood: 'Moderate Groove', playCount: 33 },
+    { mood: 'Disco/Funk', playCount: 21 },
+    { mood: 'Techno/Dark', playCount: 17 },
+    { mood: 'Downtempo/Relaxed', playCount: 12 },
+    { mood: 'Energetic/Rave', playCount: 9 },
+    { mood: 'Glitch/Experimental', playCount: 4 },
+];

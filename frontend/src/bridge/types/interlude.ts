@@ -66,3 +66,11 @@ export type RecommendedTrack = {
 };
 
 export type RecommendationsResponse = RecommendedTrack[];
+
+
+export type TopMood = {
+    mood: string; // label from the backend MoodClassifier, e.g. "Ambient/Chill"
+    playCount: number;
+};
+
+export type TopMoodsResponse = TopMood[];

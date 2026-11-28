@@ -43,8 +43,8 @@ export default function TopArtistsInteractive({ data }: TopArtistsInteractivePro
       className="p2 grid grid-cols-[max-content_minmax(0,1fr)]">
       <div>
         {data.map(({ artist }, index) => (
-          <div className="p-3 grid grid-cols-[min-content_150px_200px] gap-3 cursor-pointer" onClick={() => set_selected_index(index)}>
-            <div className="relative flex items-center justify-center after:absolute after:right-[-6px] after:inset-y-0 after:w-px after:bg-slate-600 after:content-['']">
+          <div key={artist.id} className="p-3 grid grid-cols-[min-content_150px_200px] gap-3 cursor-pointer" onClick={() => set_selected_index(index)}>
+            <div className="relative flex items-center justify-center after:absolute after:-right-1.5 after:inset-y-0 after:w-px after:bg-slate-600 after:content-['']">
               <span className="text-2xl p-5">{index + 1}</span>
             </div>
             <div className="flex items-center justify-center" style={{ padding: '6px' }}>
@@ -52,7 +52,7 @@ export default function TopArtistsInteractive({ data }: TopArtistsInteractivePro
             </div>
             <div>
               <img
-                className={`max-w-none transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${index === selected_index ? "w-[200px]" : "w-[90px]"}`}
+                className={`max-w-none transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${index === selected_index ? "w-50" : "w-22.5"}`}
                 src={artist.artworkUrl ?? undefined}
                 alt="artist-image" />
             </div>

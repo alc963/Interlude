@@ -5,6 +5,7 @@ import Table from './Table';
 
 type TracksWidgetProps = {
   trackAmount?: number;
+  hideTitle?: boolean; // for use inside a CollapsibleSection that already shows the title
 };
 
 type TrackRow = {
@@ -33,7 +34,7 @@ async function getTopTracks(limit: number): Promise<TopTrack[]> {
   return tracks;
 }
 
-function TracksWidget({ trackAmount = 5 }: TracksWidgetProps) {
+function TracksWidget({ trackAmount = 5, hideTitle = false }: TracksWidgetProps) {
   const [rows, setRows] = useState<TrackRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,7 +68,7 @@ function TracksWidget({ trackAmount = 5 }: TracksWidgetProps) {
 
   return (
     <section>
-      <h2 className='mx-2 my-1 text-xl font-bold'>Top Tracks</h2>
+      {!hideTitle && <h2 className='mx-2 my-1 text-xl font-bold'>Top Tracks</h2>}
       {error ? <p role="alert">{error}</p> : <Table rows={rows} columns={columns} />}
     </section>
   );
