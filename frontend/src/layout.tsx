@@ -7,8 +7,8 @@ export default function Layout() {
   const { authenticated } = useAuthenticated();
   const navigate = useNavigate();
 
-  async function logout() {
-    await ApiBridge.logout();
+  function logout() {
+    ApiBridge.logout();
     navigate('/');
   }
 

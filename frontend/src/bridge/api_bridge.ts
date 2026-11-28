@@ -24,8 +24,8 @@ export const BASE_URL: string =
 
 function clear_auth() {
     ApiBridge.jwt = null;
-    local_storage_remove(JWT_LOCAL_STORAGE_KEY);
     local_storage_remove(REFRESH_TOKEN_LOCAL_STORAGE_KEY);
+    local_storage_remove(JWT_LOCAL_STORAGE_KEY);
 };
 
 export const ApiBridge = {
@@ -154,21 +154,23 @@ export const ApiBridge = {
         return await ApiBridge.post_token("/auth/login", request);
     },
 
-    async logout(): Promise<void> {
+    logout(): void {
         const refresh_token = local_storage_get(REFRESH_TOKEN_LOCAL_STORAGE_KEY);
-        // always clear locally, even if the server call fails
-        try {
-            if (refresh_token) {
-                await fetch(`${BASE_URL}/auth/logout`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ refreshToken: refresh_token }),
-                });
-            }
-        } catch {
-            // ignore network errors
-        } finally {
-            clear_auth();
+        // Clear local auth first so server revocation never blocks navigation.
+        clear_auth();
+
+        if (refresh_token) {
+            void fetch(`${BASE_URL}/auth/logout`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ refreshToken: refresh_token }),
+            }).then((response) => {
+                if (!response.ok) {
+                    console.error(`Server logout failed with status ${response.status}; local session was cleared.`);
+                }
+            }).catch((error: unknown) => {
+                console.error("Could not notify the server during logout; local session was cleared.", error);
+            });
         }
     },
 
