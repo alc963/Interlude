@@ -33,7 +33,7 @@ On Windows PowerShell, run the equivalent script:
 .\scripts\run-backend.ps1
 ```
 
-The backend is available at `http://localhost:8080/`.
+The backend is available at `http://127.0.0.1:8082/`. Run the frontend with `npm run dev` in `frontend/`; it is served at `http://127.0.0.1:8081/`, the same ports as the Docker environment.
 
 Stop the backend with `Ctrl+C`. When you are finished with the local environment, stop the Docker services:
 
