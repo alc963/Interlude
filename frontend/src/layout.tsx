@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import useAuthenticated from './hooks/useAuthenticated'
 import { ApiBridge } from './bridge/api_bridge'
+import ProfileDropdown from './components/ProfileDropdown'
 
 export default function Layout() {
   const { authenticated } = useAuthenticated();
@@ -29,19 +30,8 @@ export default function Layout() {
             <Link to="/Signup" className="btn-primary !px-4 !py-1.5 text-sm">Sign up</Link>
           </>
           :
-          <>
-            <NavLink
-              to="/settings"
-              className={({ isActive }) =>
-                `text-sm transition-colors ${isActive ? 'text-accent' : 'text-muted hover:text-text'}`
-              }
-            >
-              Settings
-            </NavLink>
-            <button onClick={logout} className="text-sm text-muted transition-colors hover:text-text">
-              Log out
-            </button>
-          </>}
+            // TODO: Pass the authenticated user's display name when the auth hook exposes it.
+            <ProfileDropdown displayName="User" onLogout={logout} />}
         </div>
       </nav>
 
