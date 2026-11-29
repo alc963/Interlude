@@ -4,7 +4,7 @@ import { ApiBridge } from './bridge/api_bridge'
 import ProfileDropdown from './components/ProfileDropdown'
 
 export default function Layout() {
-  const { authenticated } = useAuthenticated();
+  const { authenticated, username } = useAuthenticated();
   const navigate = useNavigate();
 
   function logout() {
@@ -30,8 +30,7 @@ export default function Layout() {
             <Link to="/Signup" className="btn-primary !px-4 !py-1.5 text-sm">Sign up</Link>
           </>
           :
-            // TODO: Pass the authenticated user's display name when the auth hook exposes it.
-            <ProfileDropdown displayName="User" onLogout={logout} />}
+            <ProfileDropdown displayName={username} onLogout={logout} />}
         </div>
       </nav>
 
