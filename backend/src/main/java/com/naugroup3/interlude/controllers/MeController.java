@@ -78,7 +78,7 @@ public class MeController {
         return top_items_service.top_moods(current_user_service.require_user_id(principal));
     }
 
-    private static void validate_limit(int limit) {
+    public static void validate_limit(int limit) {
         if (limit < 1 || limit > 50) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and 50");
     }
 }
