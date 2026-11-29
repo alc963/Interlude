@@ -19,10 +19,8 @@ type StatsViewProps = {
  * Sections that only make sense for yourself, like recommendations, are hidden for other users.
  */
 export default function StatsView({ username }: StatsViewProps) {
-  // TODO: pass `username` through to the hook and widgets once GET /users/:username/top/* exists.
-  // Until then every section loads the logged-in user's data.
   const isOwnProfile = username === undefined;
-  const { topArtistsSummary, loading, error } = useTopArtistsSummary();
+  const { topArtistsSummary, loading, error } = useTopArtistsSummary(username);
 
   return (
     <div style={{ paddingLeft: '10%', paddingRight: '10%' }}>
@@ -33,19 +31,19 @@ export default function StatsView({ username }: StatsViewProps) {
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         <section>
           <h2 className="mx-2 my-1 text-xl font-bold">Top Genres</h2>
-          <GenreWidget />
+          <GenreWidget username={username} />
         </section>
         <section>
           <h2 className="mx-2 my-1 text-xl font-bold">Top Moods</h2>
-          <MoodWidget />
+          <MoodWidget username={username} />
         </section>
       </div>
       <div className="mt-8 grid gap-8">
         <CollapsibleSection title="Top Tracks">
-          <TracksWidget trackAmount={TOP_TABLE_ROWS} hideTitle />
+          <TracksWidget trackAmount={TOP_TABLE_ROWS} hideTitle username={username} />
         </CollapsibleSection>
         <CollapsibleSection title="Top Artists">
-          <ArtistsWidget artistAmount={TOP_TABLE_ROWS} hideTitle />
+          <ArtistsWidget artistAmount={TOP_TABLE_ROWS} hideTitle username={username} />
         </CollapsibleSection>
         {isOwnProfile && (
           <CollapsibleSection title="Recommended for You">

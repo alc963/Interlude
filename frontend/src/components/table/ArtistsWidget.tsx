@@ -6,6 +6,7 @@ import Table from './Table';
 type ArtistsWidgetProps = {
   artistAmount?: number;
   hideTitle?: boolean; // for use inside a CollapsibleSection that already shows the title
+  username?: string;
 };
 
 type ArtistRow = {
@@ -22,15 +23,15 @@ const columns = [
 
 const MAX_ROWS = 10;
 
-async function getTopArtists(limit: number): Promise<TopArtistsResponse> {
-  const artists = await ApiBridge.top_artists({ limit });
+async function getTopArtists(limit: number, username?: string): Promise<TopArtistsResponse> {
+  const artists = await ApiBridge.top_artists({ limit }, username);
   if (artists instanceof Response) {
     throw new Error(`Failed to load top artists (${artists.status})`);
   }
   return artists;
 }
 
-function ArtistsWidget({ artistAmount = 5, hideTitle = false }: ArtistsWidgetProps) {
+function ArtistsWidget({ artistAmount = 5, hideTitle = false, username }: ArtistsWidgetProps) {
   const [rows, setRows] = useState<ArtistRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +39,7 @@ function ArtistsWidget({ artistAmount = 5, hideTitle = false }: ArtistsWidgetPro
     let cancelled = false;
     const num = MAX_ROWS < artistAmount ? MAX_ROWS : artistAmount;
 
-    getTopArtists(num).then((artists) => {
+    getTopArtists(num, username).then((artists) => {
       if (!cancelled) {
         setRows(
           artists.map((artist) => ({
@@ -60,7 +61,7 @@ function ArtistsWidget({ artistAmount = 5, hideTitle = false }: ArtistsWidgetPro
     return () => {
       cancelled = true;
     };
-  }, [artistAmount]);
+  }, [artistAmount, username]);
 
   return (
     <section>
