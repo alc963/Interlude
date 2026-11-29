@@ -2,14 +2,10 @@ import { local_storage_get, local_storage_remove, local_storage_set } from "./lo
 import type { AuthTokenResponse, LoginRequest, LoginResponse, MeResponse, SignupRequest, SignupResponse, UsernameCheckResponse } from "./types/auth";
 import { jwt_expired } from "./validator";
 import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedResponse } from "./types/spotify";
-import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
+import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
 import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";
 import type { UserResponse } from "./types/users";
-import { mockTopMoods } from "./mock_data";
 // import { mockTopArtistSummary } from "./mock_data";
-
-// TODO(backend): GET /me/top/moods does not exist yet. Set to false once it ships.
-const MOCK_TOP_MOODS = true;
 
 type ApiResponse<T> = Promise<T | Response>;
 
@@ -225,8 +221,11 @@ export const ApiBridge = {
 
     // returns every mood the user has listened to, so the chart can fold the tail into "Other"
     top_moods(): ApiResponse<TopMoodsResponse> {
-        if (MOCK_TOP_MOODS) return Promise.resolve(mockTopMoods);
         return ApiBridge.get<TopMoodsResponse>("/me/top/moods");
+    },
+
+    top_genres(): ApiResponse<TopGenresResponse> {
+        return ApiBridge.get<TopGenresResponse>("/me/top/genres");
     },
 
     recommendations(request: RecommendationsRequest = {}) {

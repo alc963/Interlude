@@ -29,6 +29,18 @@ export function getGenreColor(genre: string) {
 
 const genreColors: Record<string, string> = {
     'fallbackColor': '#808080',
+    'other': '#4A4A55',
+    'hip-hop/rap': '#06D6A0',
+    'alternative': '#C77DFF',
+    'r&b/soul': '#F15BB5',
+    'dance': '#FF5DA2',
+    'latin': '#F77F00',
+    'singer/songwriter': '#E9C46A',
+    'soundtrack': '#48CAE4',
+    'metal': '#E63946',
+    'classical': '#B5E48C',
+    'reggae': '#2A9D8F',
+    'k-pop': '#FFAFCC',
     'pop': '#FF6B6B',
     'rock': '#4ECDC4',
     'jazz': '#FFD166',

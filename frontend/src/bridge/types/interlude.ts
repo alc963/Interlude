@@ -74,3 +74,10 @@ export type TopMood = {
 };
 
 export type TopMoodsResponse = TopMood[];
+
+export type TopGenre = {
+    genre: string;
+    playCount: number;
+};
+
+export type TopGenresResponse = TopGenre[];

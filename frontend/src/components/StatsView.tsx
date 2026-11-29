@@ -1,6 +1,6 @@
 import CollapsibleSection from './CollapsibleSection';
+import GenreWidget from './piechart/GenreWidget';
 import MoodWidget from './piechart/MoodWidget';
-import MusicPieChart from './piechart/MusicPieChart';
 import ArtistsWidget from './table/ArtistsWidget';
 import RecommendationsWidget from './table/RecommendationsWidget';
 import TracksWidget from './table/TracksWidget';
@@ -8,16 +8,6 @@ import TopArtistsInteractive from './TopArtistsInteractive';
 import useTopArtistsSummary from '../hooks/useTopArtistsSummary';
 
 const TOP_TABLE_ROWS = 10;
-
-// TODO(backend): replace with real genre data from GET /me/top/genres
-const genreData = [
-  { name: 'Indie Rock', value: 32 },
-  { name: 'Hip-Hop', value: 24 },
-  { name: 'Electronic', value: 19 },
-  { name: 'Jazz', value: 14 },
-  { name: 'Pop', value: 11 },
-  { name: 'foobar', value: 2 },
-];
 
 type StatsViewProps = {
   // omit for the logged-in user's own stats; set to show another user's profile
@@ -43,7 +33,7 @@ export default function StatsView({ username }: StatsViewProps) {
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         <section>
           <h2 className="mx-2 my-1 text-xl font-bold">Top Genres</h2>
-          <MusicPieChart data={genreData} chartType='genre' />
+          <GenreWidget />
         </section>
         <section>
           <h2 className="mx-2 my-1 text-xl font-bold">Top Moods</h2>
