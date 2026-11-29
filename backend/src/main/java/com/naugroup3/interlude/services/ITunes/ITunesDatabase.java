@@ -7,13 +7,17 @@ import org.springframework.stereotype.Service;
 
 import com.naugroup3.interlude.models.itunes.ITunesArtist;
 import com.naugroup3.interlude.models.itunes.ITunesCollection;
+import com.naugroup3.interlude.models.itunes.ITunesEntity;
+import com.naugroup3.interlude.models.itunes.ITunesLookup;
 import com.naugroup3.interlude.models.itunes.ITunesTrack;
 import com.naugroup3.interlude.models.itunes.ServiceIdToITunesTrack;
 import com.naugroup3.interlude.repositories.itunes.ITunesArtistRepository;
 import com.naugroup3.interlude.repositories.itunes.ITunesCollectionRepository;
+import com.naugroup3.interlude.repositories.itunes.ITunesLookupRepository;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackSampleMoodRepository;
 import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo;
+import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo.UnmatchedTrack;
 
 @Service
 public class ITunesDatabase {
@@ -22,14 +26,17 @@ public class ITunesDatabase {
     private ITunesTrackRepository track_repo;
     private ITunesCollectionRepository collection_repo;
     private ITunesArtistRepository artist_repo;
+    private ITunesLookupRepository lookup_repo;
 
     public ITunesDatabase(ITunesTrackRepository track_repo, ITunesCollectionRepository collection_repo, ITunesArtistRepository artist_repo,
-            ServiceIdToITunesTrackRepo service_id_to_itunes_track_repo, ITunesTrackSampleMoodRepository sample_mood_repo) {
+            ServiceIdToITunesTrackRepo service_id_to_itunes_track_repo, ITunesTrackSampleMoodRepository sample_mood_repo,
+            ITunesLookupRepository lookup_repo) {
         this.track_repo = track_repo;
         this.collection_repo = collection_repo;
         this.artist_repo = artist_repo;
         this.service_id_to_itunes_track_repo = service_id_to_itunes_track_repo;
         this.sample_mood_repo = sample_mood_repo;
+        this.lookup_repo = lookup_repo;
     }
 
     public void save_artist(ITunesArtist artist) {
@@ -50,6 +57,10 @@ public class ITunesDatabase {
 
     public List<ITunesArtist> get_artists(String name) {
         return artist_repo.findByName(name);
+    }
+
+    public List<ITunesArtist> get_artists_ignore_case(String name) {
+        return artist_repo.findByNameIgnoreCase(name);
     }
 
     public List<ITunesCollection> get_artist_albums(Long artist_id) {
@@ -78,5 +89,22 @@ public class ITunesDatabase {
 
     public List<ITunesTrack> unprocessed_track() {
         return track_repo.find_unprocessed_tracks();
+    }
+
+    public List<UnmatchedTrack> unmatched_spotify_tracks() {
+        return service_id_to_itunes_track_repo.find_unmatched_spotify_tracks();
+    }
+
+    public Optional<ITunesLookup> get_lookup(ITunesEntity entity_type, String query) {
+        return lookup_repo.find_lookup(entity_type, query);
+    }
+    public void queue_lookup(ITunesEntity entity_type, String query) {
+        lookup_repo.insert_if_absent(entity_type.name(), query);
+    }
+    public Optional<ITunesLookup> next_due_lookup() {
+        return lookup_repo.find_next_track_due();
+    }
+    public void save_lookup(ITunesLookup lookup) {
+        lookup_repo.save(lookup);
     }
 }

@@ -19,6 +19,7 @@ import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo;
 import com.naugroup3.interlude.repositories.spotify.SpotifyCurrentlyPlayingRepository;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository;
+import com.naugroup3.interlude.services.ITunes.ITunes;
 
 @Service
 public class RecommendationService {
@@ -79,8 +80,10 @@ public class RecommendationService {
 
         // filter off listened to music
         final Set<Long> listened = new HashSet<>(uri_to_track_id.values());
+        final Set<String> seen_songs = new HashSet<>(seeds.stream().map(s -> song_key(s.track())).toList());
         return track_repo.find_analyzed_tracks_excluding(listened).stream()
             .map(row -> new Analyzed((ITunesTrack)row[0], (ITunesTrackSampleMood)row[1]))
+            .filter(candidate -> seen_songs.add(song_key(candidate.track())))
             .map(candidate -> new Scored(candidate,
                 GENRE_WEIGHT * genre_share.getOrDefault(candidate.track().getPrimary_genre_name(), 0.0)
                 + MOOD_WEIGHT * mood_share.getOrDefault(candidate.mood().getMood(), 0.0)
@@ -89,6 +92,11 @@ public class RecommendationService {
             .limit(limit)
             .map(RecommendationService::to_recommended_track)
             .toList();
+    }
+
+    private static String song_key(ITunesTrack track) {
+        if(track.getName() == null) return "id:" + track.getId();
+        return track.getArtist_id() + ":" + ITunes.normalize_title(track.getName());
     }
 
     private static Map<String, Double> fractional_share_of_mapping(List<String> values) {
