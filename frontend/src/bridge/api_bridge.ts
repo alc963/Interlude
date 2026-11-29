@@ -17,6 +17,10 @@ function clean_request(request: Record<string, unknown>): Record<string, string>
     );
 }
 
+function top_path(username?: string): string {
+    return username === undefined ? "/me/top" : `/users/${encodeURIComponent(username)}/top`;
+}
+
 export const JWT_LOCAL_STORAGE_KEY: string = "JWT";
 export const REFRESH_TOKEN_LOCAL_STORAGE_KEY: string = "refreshToken";
 export const BASE_URL: string =
@@ -203,29 +207,29 @@ export const ApiBridge = {
         return ApiBridge.get<RecentlyPlayedResponse>("/spotify/recently-played", clean_request(request));
     },
     
-    top_tracks(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopTracksResponse>("/me/top/tracks", clean_request(request));
+    top_tracks(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopTracksResponse>(`${top_path(username)}/tracks`, clean_request(request));
     },
 
-    top_artists(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopArtistsResponse>("/me/top/artists", clean_request(request));
+    top_artists(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopArtistsResponse>(`${top_path(username)}/artists`, clean_request(request));
     },
 
-    top_albums(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopAlbumsResponse>("/me/top/albums", clean_request(request));
+    top_albums(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopAlbumsResponse>(`${top_path(username)}/albums`, clean_request(request));
     },
 
-    top_artist_summary(request: TopArtistSummaryRequest) {
-        return ApiBridge.get<TopArtistSummaryResponse>("/me/top/artists/summary", clean_request(request));
+    top_artist_summary(request: TopArtistSummaryRequest, username?: string) {
+        return ApiBridge.get<TopArtistSummaryResponse>(`${top_path(username)}/artists/summary`, clean_request(request));
     },
 
     // returns every mood the user has listened to, so the chart can fold the tail into "Other"
-    top_moods(): ApiResponse<TopMoodsResponse> {
-        return ApiBridge.get<TopMoodsResponse>("/me/top/moods");
+    top_moods(username?: string): ApiResponse<TopMoodsResponse> {
+        return ApiBridge.get<TopMoodsResponse>(`${top_path(username)}/moods`);
     },
 
-    top_genres(): ApiResponse<TopGenresResponse> {
-        return ApiBridge.get<TopGenresResponse>("/me/top/genres");
+    top_genres(username?: string): ApiResponse<TopGenresResponse> {
+        return ApiBridge.get<TopGenresResponse>(`${top_path(username)}/genres`);
     },
 
     recommendations(request: RecommendationsRequest = {}) {
@@ -266,6 +270,10 @@ export const ApiBridge = {
 
     users() {
         return ApiBridge.get<UserResponse[]>("/users");
+    },
+
+    user_by_username(username: string) {
+        return ApiBridge.get<UserResponse>(`/users/name/${encodeURIComponent(username)}`);
     },
 
     user(id: number) {
