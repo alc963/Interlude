@@ -11,6 +11,8 @@ import com.naugroup3.interlude.models.top.TopAlbum;
 import com.naugroup3.interlude.models.top.TopArtist;
 import com.naugroup3.interlude.models.top.TopArtistSummary;
 import com.naugroup3.interlude.models.top.TopArtistRef;
+import com.naugroup3.interlude.models.top.TopGenre;
+import com.naugroup3.interlude.models.top.TopMood;
 import com.naugroup3.interlude.models.top.TopTrack;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository.AlbumPlays;
@@ -41,6 +43,20 @@ public class TopItemsService {
     @Transactional(readOnly = true)
     public List<TopAlbum> top_albums(Long user_id, int limit) {
         return to_top_albums(recently_played_repo.find_top_albums(user_id, PageRequest.of(0, limit)));
+    }
+
+    @Transactional(readOnly = true)
+    public List<TopGenre> top_genres(Long user_id) {
+        return recently_played_repo.find_top_genres(user_id).stream()
+            .map(p -> new TopGenre(p.getGenre(), p.getPlayCount()))
+            .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<TopMood> top_moods(Long user_id) {
+        return recently_played_repo.find_top_moods(user_id).stream()
+            .map(p -> new TopMood(p.getMood(), p.getPlayCount()))
+            .toList();
     }
 
     @Transactional(readOnly = true)

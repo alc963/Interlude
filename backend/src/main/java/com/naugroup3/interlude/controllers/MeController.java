@@ -15,6 +15,8 @@ import com.naugroup3.interlude.models.User;
 import com.naugroup3.interlude.models.top.TopAlbum;
 import com.naugroup3.interlude.models.top.TopArtist;
 import com.naugroup3.interlude.models.top.TopArtistSummary;
+import com.naugroup3.interlude.models.top.TopGenre;
+import com.naugroup3.interlude.models.top.TopMood;
 import com.naugroup3.interlude.models.top.TopTrack;
 import com.naugroup3.interlude.repositories.UserRepository;
 import com.naugroup3.interlude.services.CurrentUserService;
@@ -64,6 +66,16 @@ public class MeController {
     public List<TopAlbum> topAlbums(@RequestParam(defaultValue = "10") int limit, @AuthenticationPrincipal UserDetails principal) {
         validate_limit(limit);
         return top_items_service.top_albums(current_user_service.require_user_id(principal), limit);
+    }
+
+    @GetMapping("/top/genres")
+    public List<TopGenre> topGenres(@AuthenticationPrincipal UserDetails principal) {
+        return top_items_service.top_genres(current_user_service.require_user_id(principal));
+    }
+
+    @GetMapping("/top/moods")
+    public List<TopMood> topMoods(@AuthenticationPrincipal UserDetails principal) {
+        return top_items_service.top_moods(current_user_service.require_user_id(principal));
     }
 
     private static void validate_limit(int limit) {

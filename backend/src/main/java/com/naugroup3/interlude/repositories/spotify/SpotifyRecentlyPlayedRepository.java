@@ -55,8 +55,24 @@ public interface SpotifyRecentlyPlayedRepository extends JpaRepository<SpotifyRe
         long getPlayCount();
     }
 
+    interface GenrePlays {
+        String getGenre();
+        long getPlayCount();
+    }
+
+    interface MoodPlays {
+        String getMood();
+        long getPlayCount();
+    }
+
     @Query("SELECT p.track_uri AS trackUri, MAX(p.track_name) AS trackName, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.duration_ms) AS durationMs, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 GROUP BY p.track_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
     List<TrackPlays> find_top_tracks(Long user_id, Pageable page);
+
+    @Query("SELECT t.primary_genre_name AS genre, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p JOIN ServiceIdToITunesTrack m ON m.service_id = p.track_uri JOIN ITunesTrack t ON t.id = m.track_id WHERE p.user_id = ?1 AND t.primary_genre_name IS NOT NULL GROUP BY t.primary_genre_name ORDER BY COUNT(p) DESC")
+    List<GenrePlays> find_top_genres(Long user_id);
+
+    @Query("SELECT sm.mood AS mood, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p JOIN ServiceIdToITunesTrack m ON m.service_id = p.track_uri JOIN ITunesTrackSampleMood sm ON sm.id = m.track_id WHERE p.user_id = ?1 AND sm.mood IS NOT NULL GROUP BY sm.mood ORDER BY COUNT(p) DESC")
+    List<MoodPlays> find_top_moods(Long user_id);
 
     @Query("SELECT p.track_uri AS trackUri, MAX(p.track_name) AS trackName, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.duration_ms) AS durationMs, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.artist_uri = ?2 GROUP BY p.track_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
     List<TrackPlays> find_top_tracks_by_artist(Long user_id, String artist_uri, Pageable page);
