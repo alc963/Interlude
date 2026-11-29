@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { EMAIL_ERROR, PASSWORD_ERROR, USERNAME_ERROR, jwt_expired, validate_email, validate_password, validate_username } from '../src/bridge/validator';
+import { local_storage_listen, local_storage_remove } from '../src/bridge/local_storage';
 
 describe("Input Validation", () => {
   test("validate_username", () => {
@@ -27,5 +28,29 @@ describe("Input Validation", () => {
     expect(jwt_expired("h.eyJleHAiOjF9.s")).toBe(true);
     expect(jwt_expired("h.eyJleHAiOjk5OTk5OTk5OTk5fQ.s")).toBe(false);
     expect(jwt_expired("h.e30.s")).toBe(false);
+  });
+});
+
+describe("Local storage notifications", () => {
+  test("does not notify listeners when removing a missing key", () => {
+    const values = new Map<string, string>();
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      value: {
+        getItem: (key: string) => values.get(key) ?? null,
+        removeItem: (key: string) => values.delete(key),
+      },
+    });
+    const listener = vi.fn();
+    local_storage_listen(listener);
+
+    local_storage_remove("JWT");
+
+    expect(listener).not.toHaveBeenCalled();
+
+    values.set("JWT", "token");
+    local_storage_remove("JWT");
+
+    expect(listener).toHaveBeenCalledWith("JWT", null);
   });
 });
