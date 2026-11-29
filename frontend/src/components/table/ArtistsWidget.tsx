@@ -5,6 +5,7 @@ import Table from './Table';
 
 type ArtistsWidgetProps = {
   artistAmount?: number;
+  hideTitle?: boolean; // for use inside a CollapsibleSection that already shows the title
 };
 
 type ArtistRow = {
@@ -29,7 +30,7 @@ async function getTopArtists(limit: number): Promise<TopArtistsResponse> {
   return artists;
 }
 
-function ArtistsWidget({ artistAmount = 5 }: ArtistsWidgetProps) {
+function ArtistsWidget({ artistAmount = 5, hideTitle = false }: ArtistsWidgetProps) {
   const [rows, setRows] = useState<ArtistRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,7 +64,7 @@ function ArtistsWidget({ artistAmount = 5 }: ArtistsWidgetProps) {
 
   return (
     <section>
-      <h2 className='mx-2 my-1 text-xl font-bold'>Top Artists</h2>
+      {!hideTitle && <h2 className='mx-2 my-1 text-xl font-bold'>Top Artists</h2>}
       {error ? <p role="alert">{error}</p> : <Table rows={rows} columns={columns} />}
     </section>
   );
