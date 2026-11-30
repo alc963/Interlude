@@ -53,13 +53,56 @@ async function wait_for_database(container_id) {
 }
 
 async function stop(child) {
-  if (!child || child.exitCode !== null) return;
+  if (!child || !child.pid) return;
+  if (process.platform === 'win32') {
+    if (child.exitCode === null) {
+      child.kill();
+      await Promise.race([new Promise((resolve) => child.once('exit', resolve)), delay(5000)]);
+    }
+
+    const kill_command = `
+        try {
+          $process_ids = New-Object 'System.Collections.Generic.List[int]'
+          $process_ids.Add(${child.pid})
+          for ($index = 0; $index -lt $process_ids.Count; $index++) {
+            $children = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($process_ids[$index])"
+            foreach ($process in $children) {
+              if (-not $process_ids.Contains([int]$process.ProcessId)) {
+                $process_ids.Add([int]$process.ProcessId)
+              }
+            }
+          }
+          for ($index = $process_ids.Count - 1; $index -ge 0; $index--) {
+            $process_id = $process_ids[$index]
+            if (Get-Process -Id $process_id -ErrorAction SilentlyContinue) {
+              Stop-Process -Id $process_id -Force -ErrorAction Stop
+            }
+          }
+          for ($attempt = 0; $attempt -lt 20; $attempt++) {
+            $running = @($process_ids | Where-Object { Get-Process -Id $_ -ErrorAction SilentlyContinue })
+            if ($running.Count -eq 0) { exit 0 }
+            Start-Sleep -Milliseconds 250
+          }
+          exit 1
+        } catch {
+          exit 1
+        }`;
+    const result = spawnSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command', kill_command,
+    ], { stdio: 'ignore' });
+    if (result.error) throw result.error;
+    if (result.status !== 0) throw new Error(`Could not stop process tree ${child.pid}.`);
+    return;
+  }
+
+  if (child.exitCode !== null) return;
   child.kill();
   await Promise.race([new Promise((resolve) => child.once('exit', resolve)), delay(5000)]);
   if (child.exitCode === null) {
     child.kill('SIGKILL');
     await Promise.race([new Promise((resolve) => child.once('exit', resolve)), delay(5000)]);
   }
+  if (child.exitCode === null) throw new Error(`Process ${child.pid} did not stop.`);
 }
 
 let database_container_id;
@@ -137,7 +180,13 @@ try {
     env: environment,
   });
 } finally {
-  await stop(frontend);
-  await stop(backend);
-  if (database_container_id) execFileSync('docker', ['stop', database_container_id], { stdio: 'inherit' });
+  try {
+    await stop(frontend);
+  } finally {
+    try {
+      await stop(backend);
+    } finally {
+      if (database_container_id) execFileSync('docker', ['stop', database_container_id], { stdio: 'inherit' });
+    }
+  }
 }
