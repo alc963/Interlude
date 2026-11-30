@@ -26,7 +26,7 @@ public class SecurityConfiguration {
     @Bean
     public CorsConfigurationSource cors_configuration_source() {
         final CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://127.0.0.1:8081", "https://interlude.sumii.me"));
+        config.setAllowedOrigins(List.of("http://127.0.0.1:8081", "http://localhost:8081", "https://interlude.sumii.me"));
         config.setAllowCredentials(true);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
