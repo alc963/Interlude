@@ -1,5 +1,4 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pom.xml .
 COPY src ./src
@@ -8,7 +7,8 @@ RUN --mount=type=secret,id=sentry_token \
     mvn clean package -DskipTests
 RUN mvn dependency:copy -Dartifact=io.sentry:sentry-opentelemetry-agent:8.57.0 -DoutputDirectory=/app
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg wget && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 COPY --from=build /app/sentry-opentelemetry-agent-8.57.0.jar sentry-agent.jar
