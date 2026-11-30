@@ -17,6 +17,10 @@ Get-Content $envFile |
         )
     }
 
+$env:SERVER_PORT = "8082"
+$env:SPOTIFY_REDIRECT_URI = "http://127.0.0.1:8082/auth/spotify/callback"
+$env:FRONTEND_URL = "http://127.0.0.1:8081"
+
 Push-Location (Join-Path $PSScriptRoot "..\backend")
 try {
     .\mvnw.cmd spring-boot:run

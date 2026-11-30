@@ -86,18 +86,17 @@ export default function ProfileDropdown({ displayName = 'User', onLogout }: Prof
           ref={menuRef}
           id="profile-menu"
           role="menu"
-          aria-label="Profile"
+          aria-label="Friends"
           onKeyDown={handleMenuKeyDown}
           className="absolute right-0 top-full z-50 mt-2 w-52 rounded-lg border border-line bg-surface p-1.5 shadow-xl"
         >
-          {/* TODO: Add the /profile route when the profile page is implemented. */}
           <Link
-            to="/profile"
+            to="/friends"
             role="menuitem"
             onClick={closeMenu}
             className="block rounded-md px-3 py-2 text-sm text-text hover:bg-line focus:bg-line focus:outline-none"
           >
-            Profile
+            Friends
           </Link>
           {/* TODO: Add the /history route when the listening history page is implemented. */}
           <Link

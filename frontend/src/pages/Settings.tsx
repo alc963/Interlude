@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { ApiBridge } from "../bridge/api_bridge";
 import type { MeResponse } from "../bridge/types/auth";
+import PageTitle from '../components/PageTitle';
 
 export default function Settings() {
 	const navigate = useNavigate();
@@ -28,6 +29,7 @@ export default function Settings() {
 
 	return (
 		<div className="mx-auto w-full max-w-md px-6 py-10">
+			<PageTitle title="Settings" />
 			<h1 className="mb-6 text-2xl font-bold">Settings</h1>
 			{error && (
 				<p

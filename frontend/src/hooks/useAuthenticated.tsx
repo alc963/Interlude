@@ -4,6 +4,7 @@ import { local_storage_listen } from '../bridge/local_storage';
 
 export default function useAuthenticated() {
   const [authenticated, set_authenticated] = useState<boolean>(false);
+  const [username, set_username] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -17,12 +18,17 @@ export default function useAuthenticated() {
       const isAuthenticated = await ApiBridge.initialize();
       if (active) {
         set_authenticated(isAuthenticated);
+        if(isAuthenticated) {
+          const me = await ApiBridge.me();
+          if(me instanceof Response) return;
+          set_username(me.username);
+        }
       }
     };
 
     void syncAuth();
 
-    local_storage_listen((key) => {
+    const unlisten = local_storage_listen((key) => {
       if (key === JWT_LOCAL_STORAGE_KEY) {
         void syncAuth();
       }
@@ -30,8 +36,9 @@ export default function useAuthenticated() {
 
     return () => {
       active = false;
+      unlisten();
     };
   }, []);
 
-  return { authenticated };
+  return { authenticated, username };
 }

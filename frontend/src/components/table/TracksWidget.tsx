@@ -6,6 +6,7 @@ import Table from './Table';
 type TracksWidgetProps = {
   trackAmount?: number;
   hideTitle?: boolean; // for use inside a CollapsibleSection that already shows the title
+  username?: string;
 };
 
 type TrackRow = {
@@ -26,15 +27,15 @@ const columns = [
 
 const MAX_ROWS = 10;
 
-async function getTopTracks(limit: number): Promise<TopTrack[]> {
-  const tracks = await ApiBridge.top_tracks({ limit });
+async function getTopTracks(limit: number, username?: string): Promise<TopTrack[]> {
+  const tracks = await ApiBridge.top_tracks({ limit }, username);
   if (tracks instanceof Response) {
     throw new Error(`Failed to load top tracks (${tracks.status})`);
   }
   return tracks;
 }
 
-function TracksWidget({ trackAmount = 5, hideTitle = false }: TracksWidgetProps) {
+function TracksWidget({ trackAmount = 5, hideTitle = false, username }: TracksWidgetProps) {
   const [rows, setRows] = useState<TrackRow[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,7 +43,7 @@ function TracksWidget({ trackAmount = 5, hideTitle = false }: TracksWidgetProps)
     let cancelled = false;
     const num = MAX_ROWS < trackAmount ? MAX_ROWS : trackAmount;
 
-    getTopTracks(num).then((tracks: TopTrack[]) => {
+    getTopTracks(num, username).then((tracks: TopTrack[]) => {
       if (!cancelled) {
         setRows(
           tracks.map((track) => ({
@@ -64,7 +65,7 @@ function TracksWidget({ trackAmount = 5, hideTitle = false }: TracksWidgetProps)
     return () => {
       cancelled = true;
     };
-  }, [trackAmount]);
+  }, [trackAmount, username]);
 
   return (
     <section>

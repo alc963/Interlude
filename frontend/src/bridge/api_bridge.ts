@@ -2,12 +2,10 @@ import { local_storage_get, local_storage_remove, local_storage_set } from "./lo
 import type { AuthTokenResponse, LoginRequest, LoginResponse, MeResponse, SignupRequest, SignupResponse, UsernameCheckResponse } from "./types/auth";
 import { jwt_expired } from "./validator";
 import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedResponse } from "./types/spotify";
-import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
-import { mockTopMoods } from "./mock_data";
+import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
+import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";
+import type { UserResponse } from "./types/users";
 // import { mockTopArtistSummary } from "./mock_data";
-
-// TODO(backend): GET /me/top/moods does not exist yet. Set to false once it ships.
-const MOCK_TOP_MOODS = true;
 
 type ApiResponse<T> = Promise<T | Response>;
 
@@ -17,6 +15,10 @@ function clean_request(request: Record<string, unknown>): Record<string, string>
             .filter(([, value]) => value !== undefined)
             .map(([key, value]) => [key, String(value)])
     );
+}
+
+function top_path(username?: string): string {
+    return username === undefined ? "/me/top" : `/users/${encodeURIComponent(username)}/top`;
 }
 
 export const JWT_LOCAL_STORAGE_KEY: string = "JWT";
@@ -82,13 +84,7 @@ export const ApiBridge = {
         }
     },
 
-    async get<Res>(path: string, params: Record<string, string> = {}, require_auth = true): ApiResponse<Res> {
-        const query = new URLSearchParams(params).toString();
-        const fetch_if_authenticated = async () => fetch(`${BASE_URL}${path}${query ? `?${query}` : ""}`, {
-            headers: ApiBridge.auth_headers(),
-            credentials: "include"
-        });
-
+    async fetch_with_auth(send: () => Promise<Response>, require_auth: boolean): Promise<Response> {
         if (require_auth) {
             const refreshed = await ApiBridge.refresh_if_needed();
             if (!refreshed && ApiBridge.jwt === null) {
@@ -96,42 +92,46 @@ export const ApiBridge = {
             }
         }
 
-        let response = await fetch_if_authenticated();
+        let response = await send();
         if (require_auth && response.status === 401) {
             const refreshed = await ApiBridge.refresh_if_needed(true);
             if (refreshed) {
-                response = await fetch_if_authenticated();
+                response = await send();
             }
         }
+        return response;
+    },
+
+    async get<Res>(path: string, params: Record<string, string> = {}, require_auth = true): ApiResponse<Res> {
+        const query = new URLSearchParams(params).toString();
+        const response = await ApiBridge.fetch_with_auth(() => fetch(`${BASE_URL}${path}${query ? `?${query}` : ""}`, {
+            headers: ApiBridge.auth_headers(),
+            credentials: "include"
+        }), require_auth);
 
         if (!response.ok || response.status === 204) return response;
         return await response.json();
     },
 
     async post<Req, Res>(path: string, body: Req, only_text = false, require_auth = true): ApiResponse<Res> {
-        const fetch_if_authenticated = async () => fetch(`${BASE_URL}${path}`, {
+        const response = await ApiBridge.fetch_with_auth(() => fetch(`${BASE_URL}${path}`, {
             method: "POST",
             headers: { "Content-Type": "application/json", ...ApiBridge.auth_headers() },
             body: JSON.stringify(body),
-        });
+        }), require_auth);
 
-        if (require_auth) {
-            const refreshed = await ApiBridge.refresh_if_needed();
-            if (!refreshed && ApiBridge.jwt === null) {
-                return new Response(null, { status: 401, statusText: "Unauthorized" });
-            }
-        }
-
-        let response = await fetch_if_authenticated();
-        if (require_auth && response.status === 401) {
-            const refreshed = await ApiBridge.refresh_if_needed(true);
-            if (refreshed) {
-                response = await fetch_if_authenticated();
-            }
-        }
-
-        if (!response.ok) return response;
+        if (!response.ok || response.status === 204) return response;
         if (only_text) return await response.text() as Res;
+        return await response.json();
+    },
+
+    async delete<Res>(path: string, require_auth = true): ApiResponse<Res> {
+        const response = await ApiBridge.fetch_with_auth(() => fetch(`${BASE_URL}${path}`, {
+            method: "DELETE",
+            headers: ApiBridge.auth_headers(),
+        }), require_auth);
+
+        if (!response.ok || response.status === 204) return response;
         return await response.json();
     },
 
@@ -207,29 +207,76 @@ export const ApiBridge = {
         return ApiBridge.get<RecentlyPlayedResponse>("/spotify/recently-played", clean_request(request));
     },
     
-    top_tracks(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopTracksResponse>("/me/top/tracks", clean_request(request));
+    top_tracks(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopTracksResponse>(`${top_path(username)}/tracks`, clean_request(request));
     },
 
-    top_artists(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopArtistsResponse>("/me/top/artists", clean_request(request));
+    top_artists(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopArtistsResponse>(`${top_path(username)}/artists`, clean_request(request));
     },
 
-    top_albums(request: TopItemsRequest = {}) {
-        return ApiBridge.get<TopAlbumsResponse>("/me/top/albums", clean_request(request));
+    top_albums(request: TopItemsRequest = {}, username?: string) {
+        return ApiBridge.get<TopAlbumsResponse>(`${top_path(username)}/albums`, clean_request(request));
     },
 
-    top_artist_summary(request: TopArtistSummaryRequest) {
-        return ApiBridge.get<TopArtistSummaryResponse>("/me/top/artists/summary", clean_request(request));
+    top_artist_summary(request: TopArtistSummaryRequest, username?: string) {
+        return ApiBridge.get<TopArtistSummaryResponse>(`${top_path(username)}/artists/summary`, clean_request(request));
     },
 
     // returns every mood the user has listened to, so the chart can fold the tail into "Other"
-    top_moods(): ApiResponse<TopMoodsResponse> {
-        if (MOCK_TOP_MOODS) return Promise.resolve(mockTopMoods);
-        return ApiBridge.get<TopMoodsResponse>("/me/top/moods");
+    top_moods(username?: string): ApiResponse<TopMoodsResponse> {
+        return ApiBridge.get<TopMoodsResponse>(`${top_path(username)}/moods`);
+    },
+
+    top_genres(username?: string): ApiResponse<TopGenresResponse> {
+        return ApiBridge.get<TopGenresResponse>(`${top_path(username)}/genres`);
     },
 
     recommendations(request: RecommendationsRequest = {}) {
         return ApiBridge.get<RecommendationsResponse>("/recommendations", clean_request(request));
+    },
+
+    friends() {
+        return ApiBridge.get<FriendResponse[]>("/friends");
+    },
+
+    friend(id: number) {
+        return ApiBridge.get<FriendResponse>(`/friends/${id}`);
+    },
+
+    friend_remove(id: number) {
+        return ApiBridge.delete<void>(`/friends/${id}`);
+    },
+
+    friend_requests() {
+        return ApiBridge.get<PendingRequestsResponse>("/friends/requests");
+    },
+
+    friend_request_send(id: number) {
+        return ApiBridge.post<undefined, FriendRequestResponse>(`/friends/request/${id}`, undefined);
+    },
+
+    friend_request_accept(id: number) {
+        return ApiBridge.post<undefined, FriendResponse>(`/friends/request/accept/${id}`, undefined);
+    },
+
+    friend_request_decline(id: number) {
+        return ApiBridge.post<undefined, void>(`/friends/request/decline/${id}`, undefined);
+    },
+
+    friend_request_cancel(id: number) {
+        return ApiBridge.post<undefined, void>(`/friends/request/cancel/${id}`, undefined);
+    },
+
+    users() {
+        return ApiBridge.get<UserResponse[]>("/users");
+    },
+
+    user_by_username(username: string) {
+        return ApiBridge.get<UserResponse>(`/users/name/${encodeURIComponent(username)}`);
+    },
+
+    user(id: number) {
+        return ApiBridge.get<UserResponse>(`/users/${id}`);
     },
 };

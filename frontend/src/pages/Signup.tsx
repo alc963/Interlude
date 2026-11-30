@@ -2,6 +2,7 @@ import { useState, type SubmitEvent  } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiBridge } from '../bridge/api_bridge'
 import { validate_email, validate_password, validate_username } from '../bridge/validator'
+import PageTitle from '../components/PageTitle'
 
 export default function Signup() {
   const navigate = useNavigate()
@@ -35,6 +36,7 @@ export default function Signup() {
     {
       return setError(problem)
     } else {
+      setError(null);
       const used = await ApiBridge.username_check(username)
       if (used instanceof Response)
       {
@@ -75,6 +77,7 @@ export default function Signup() {
   return (
     <div className="flex flex-1 items-center justify-center px-6">
       <form onSubmit={submit} noValidate className="w-full max-w-sm space-y-4">
+        <PageTitle title="Sign up" />
         <h1 className="text-2xl font-bold">Sign up</h1>
         <input className="input" placeholder="Username" autoComplete="username"
           value={username} onChange={(e) => {setUsername(e.target.value); validUser(e.target.value)}} />
