@@ -1,10 +1,12 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import useAuthenticated from './hooks/useAuthenticated'
+import useSpotifyStatus from './hooks/useSpotifyStatus'
 import { ApiBridge } from './bridge/api_bridge'
 import ProfileDropdown from './components/ProfileDropdown'
 
 export default function Layout() {
   const { authenticated, username } = useAuthenticated();
+  const spotify = useSpotifyStatus(authenticated);
   const navigate = useNavigate();
 
   function logout() {
@@ -17,7 +19,7 @@ export default function Layout() {
       <nav className="flex items-center justify-between border-b border-line px-6 py-4">
         <NavLink to="/" className="text-lg font-bold tracking-tight text-accent">Interlude</NavLink>
         <div className="flex items-center gap-5">
-          {!authenticated ? 
+          {!authenticated ?
           <>
             <NavLink
               to="/Login"
@@ -30,15 +32,24 @@ export default function Layout() {
             <Link to="/Signup" className="btn-primary !px-4 !py-1.5 text-sm">Sign up</Link>
           </>
           :
-            <ProfileDropdown displayName={username} onLogout={logout} />}
+          <>
+            {spotify === 'disconnected' && (
+              <button onClick={() => ApiBridge.spotify_login()} className="btn-primary !px-4 !py-1.5 text-sm">
+                Connect Spotify
+              </button>
+            )}
+            <ProfileDropdown displayName={username} onLogout={logout} />
+          </>}
         </div>
       </nav>
 
-      <main className="flex flex-1 flex-col"><Outlet /></main>
+      <main className="flex flex-1 flex-col">
+        <Outlet context={{ spotify }} />
+      </main>
 
       <footer className="border-t border-line px-6 py-4 text-center text-xs text-muted">
         &copy; {new Date().getFullYear()} Interlude
       </footer>
     </div>
-  )
+  );
 }
