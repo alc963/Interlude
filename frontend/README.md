@@ -73,3 +73,15 @@ export default defineConfig([
 ])
 
 ```
+
+## Tests
+
+Run the frontend unit tests with `npm run test -- --run`.
+
+The Playwright acceptance test starts a temporary PostgreSQL database and the local app. Start Docker Desktop and install Playwright's Chromium browser once with `npx playwright install chromium`, then run:
+
+```bash
+npm run test:e2e
+```
+
+The acceptance test uses frontend port 8081 (allowed by the app's CORS settings). If backend port 8082 is already in use, set `E2E_BACKEND_PORT` to an available port before running the command.
