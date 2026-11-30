@@ -99,14 +99,14 @@ export default function ProfileDropdown({ displayName = 'User', onLogout }: Prof
             Friends
           </Link>
           {/* TODO: Add the /history route when the listening history page is implemented. */}
-          <Link
+          {/* <Link
             to="/history"
             role="menuitem"
             onClick={closeMenu}
             className="block rounded-md px-3 py-2 text-sm text-text hover:bg-line focus:bg-line focus:outline-none"
           >
             Listening History
-          </Link>
+          </Link> */}
           <Link
             to="/settings"
             role="menuitem"
