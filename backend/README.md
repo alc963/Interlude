@@ -33,3 +33,17 @@ WSL is required for Docker on Windows devices. In the terminal `wsl.exe --instal
 * **Lombok**: Cuts boilerplate (getters/setters/constructors) via annotations — genuinely helpful in a multi-person codebase so entity/DTO classes aren't 80 lines of boilerplate
 
 * **spring-dotdev**: Auto-loads .env files for
+
+## Running tests
+
+Run the unit tests with:
+
+```powershell
+.\mvnw.cmd -Dtest=RecommendationServiceTest test
+```
+
+The `TopItemsServiceIntegrationTest` uses Testcontainers to run against a temporary PostgreSQL database. Docker Desktop must be running:
+
+```powershell
+.\mvnw.cmd -Dtest=TopItemsServiceIntegrationTest test
+```
