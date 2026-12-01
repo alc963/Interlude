@@ -18,19 +18,19 @@ public class CurrentUserService {
         this.jwt_utils = jwt_utils;
     }
 
-    public Long require_user_id(UserDetails principal) {
+    public Long requireUserId(UserDetails principal) {
         if (principal == null)
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not logged in");
-        return user_id_for_email(principal.getUsername());
+        return userIdForEmail(principal.getUsername());
     }
 
-    public Long require_user_id(String jwt) {
+    public Long requireUserId(String jwt) {
         if (jwt == null || jwt.isBlank())
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not logged in");
-        return user_id_for_email(jwt_utils.extract_email(jwt));
+        return userIdForEmail(jwt_utils.extractEmail(jwt));
     }
 
-    private Long user_id_for_email(String email) {
+    private Long userIdForEmail(String email) {
         return user_repository.findByEmail(email)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"))
             .getId();

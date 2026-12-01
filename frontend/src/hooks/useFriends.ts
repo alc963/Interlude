@@ -53,7 +53,13 @@ export default function useFriends() {
 
     const run = useCallback(async (action: () => Promise<unknown>, failure: string) => {
         setError(null);
-        const result = await action();
+        let result: unknown;
+        try {
+            result = await action();
+        } catch {
+            setError(`${failure}.`);
+            return;
+        }
         if(failed(result)) {
             setError(`${failure} (${result.status}).`);
             return;

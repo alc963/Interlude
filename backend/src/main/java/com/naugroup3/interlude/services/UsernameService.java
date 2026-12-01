@@ -22,7 +22,7 @@ public class UsernameService {
     private BloomFilter<String> bloom_filter;
 
     @PostConstruct
-    void load_usernames() {
+    void loadUsernames() {
         final List<String> usernames = user_repository.findAllUsernames();
         final int expected = Math.max(MIN_EXPECTED_INSERTIONS, usernames.size() * 2);
         bloom_filter = BloomFilter.create(Funnels.stringFunnel(StandardCharsets.UTF_8), expected, FALSE_POSITIVE_RATE);

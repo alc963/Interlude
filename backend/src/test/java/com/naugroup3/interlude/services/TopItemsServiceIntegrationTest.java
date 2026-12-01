@@ -22,10 +22,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import com.naugroup3.interlude.models.top.TopTrack;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository.TrackPlays;
-import com.naugroup3.interlude.services.ITunes.ITunes;
+import com.naugroup3.interlude.responses.top.TopTrack;
+import com.naugroup3.interlude.services.itunes.ITunes;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -36,7 +36,7 @@ class TopItemsServiceIntegrationTest {
     private static final PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16");
 
     @DynamicPropertySource
-    static void database_properties(DynamicPropertyRegistry registry) {
+    static void databaseProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
         registry.add("spring.datasource.username", postgres::getUsername);
         registry.add("spring.datasource.password", postgres::getPassword);
@@ -50,7 +50,7 @@ class TopItemsServiceIntegrationTest {
     private Long user_id;
 
     @BeforeEach
-    void create_test_user() {
+    void createTestUser() {
         user_id = jdbc.queryForObject(
             "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?) RETURNING id",
             Long.class,
@@ -60,7 +60,7 @@ class TopItemsServiceIntegrationTest {
     }
 
     @AfterEach
-    void remove_test_data() {
+    void removeTestData() {
         jdbc.update("DELETE FROM spotify_recently_played WHERE user_id = ?", user_id);
         jdbc.update("DELETE FROM users WHERE id = ?", user_id);
     }
@@ -87,8 +87,8 @@ class TopItemsServiceIntegrationTest {
         save_play("spotify:track:repeat", "Heavy Rotation", now.minusSeconds(3));
         save_play("spotify:track:once", "One-Time Song", now.minusSeconds(4));
 
-        List<TrackPlays> stored_plays = recently_played_repository.find_top_tracks(user_id, PageRequest.of(0, 10));
-        List<TopTrack> top_tracks = top_items_service.top_tracks(user_id, 10);
+        List<TrackPlays> stored_plays = recently_played_repository.findTopTracks(user_id, PageRequest.of(0, 10));
+        List<TopTrack> top_tracks = top_items_service.topTracks(user_id, 10);
 
         assertThat(stored_plays).extracting(TrackPlays::getTrackName)
             .containsExactly("Heavy Rotation", "One-Time Song");

@@ -6,7 +6,7 @@ public sealed interface Expected<T, E> {
     record Success<T, E>(T value) implements Expected<T, E> {}
     record Failure<T, E>(E error) implements Expected<T, E> {}
 
-    default boolean has_value() {
+    default boolean hasValue() {
         return this instanceof Success<T, E>;
     }
     default T value() {

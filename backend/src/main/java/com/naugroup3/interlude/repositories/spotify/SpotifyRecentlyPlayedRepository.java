@@ -9,24 +9,24 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-import com.naugroup3.interlude.models.spotify.SpotifyRecentlyPlayed;
+import com.naugroup3.interlude.entities.spotify.SpotifyRecentlyPlayed;
 
 public interface SpotifyRecentlyPlayedRepository extends JpaRepository<SpotifyRecentlyPlayed, Long> {
     @Query("SELECT MAX(p.played_at) FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1")
-    Optional<Instant> find_latest_played_at(Long user_id);
+    Optional<Instant> findLatestPlayedAt(Long user_id);
 
     @Query("SELECT p.track_uri FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 ORDER BY p.played_at DESC")
-    List<String> find_recent_track_uris(Long user_id, Pageable page);
+    List<String> findRecentTrackUris(Long user_id, Pageable page);
 
     @Query("SELECT DISTINCT p.track_uri FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.album_image_url IS NULL AND p.track_uri LIKE 'spotify:track:%'")
-    List<String> find_track_uris_missing_album_image(Long user_id, Pageable page);
+    List<String> findTrackUrisMissingAlbumImage(Long user_id, Pageable page);
 
     @Modifying
     @Query("UPDATE SpotifyRecentlyPlayed p SET p.album_image_url = ?3 WHERE p.user_id = ?1 AND p.track_uri = ?2 AND p.album_image_url IS NULL")
-    int fill_album_image(Long user_id, String track_uri, String album_image_url);
+    int fillAlbumImage(Long user_id, String track_uri, String album_image_url);
 
     @Query("SELECT DISTINCT p.artist_uri FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.artist_uri IS NOT NULL AND p.artist_uri NOT IN (SELECT a.artist_uri FROM SpotifyArtistImage a)")
-    List<String> find_artist_uris_missing_image(Long user_id, Pageable page);
+    List<String> findArtistUrisMissingImage(Long user_id, Pageable page);
 
     interface TrackPlays {
         String getTrackUri();
@@ -66,23 +66,23 @@ public interface SpotifyRecentlyPlayedRepository extends JpaRepository<SpotifyRe
     }
 
     @Query("SELECT p.track_uri AS trackUri, MAX(p.track_name) AS trackName, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.duration_ms) AS durationMs, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 GROUP BY p.track_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
-    List<TrackPlays> find_top_tracks(Long user_id, Pageable page);
+    List<TrackPlays> findTopTracks(Long user_id, Pageable page);
 
     @Query("SELECT t.primary_genre_name AS genre, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p JOIN ServiceIdToITunesTrack m ON m.service_id = p.track_uri JOIN ITunesTrack t ON t.id = m.track_id WHERE p.user_id = ?1 AND t.primary_genre_name IS NOT NULL GROUP BY t.primary_genre_name ORDER BY COUNT(p) DESC")
-    List<GenrePlays> find_top_genres(Long user_id);
+    List<GenrePlays> findTopGenres(Long user_id);
 
     @Query("SELECT sm.mood AS mood, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p JOIN ServiceIdToITunesTrack m ON m.service_id = p.track_uri JOIN ITunesTrackSampleMood sm ON sm.id = m.track_id WHERE p.user_id = ?1 AND sm.mood IS NOT NULL GROUP BY sm.mood ORDER BY COUNT(p) DESC")
-    List<MoodPlays> find_top_moods(Long user_id);
+    List<MoodPlays> findTopMoods(Long user_id);
 
     @Query("SELECT p.track_uri AS trackUri, MAX(p.track_name) AS trackName, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.duration_ms) AS durationMs, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.artist_uri = ?2 GROUP BY p.track_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
-    List<TrackPlays> find_top_tracks_by_artist(Long user_id, String artist_uri, Pageable page);
+    List<TrackPlays> findTopTracksByArtist(Long user_id, String artist_uri, Pageable page);
 
     @Query("SELECT p.artist_uri AS artistUri, MAX(p.artist_name) AS artistName, MAX(a.image_url) AS artistImageUrl, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p LEFT JOIN SpotifyArtistImage a ON a.artist_uri = p.artist_uri WHERE p.user_id = ?1 AND p.artist_uri IS NOT NULL GROUP BY p.artist_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
-    List<ArtistPlays> find_top_artists(Long user_id, Pageable page);
+    List<ArtistPlays> findTopArtists(Long user_id, Pageable page);
 
     @Query("SELECT p.album_uri AS albumUri, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.album_uri IS NOT NULL GROUP BY p.album_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
-    List<AlbumPlays> find_top_albums(Long user_id, Pageable page);
+    List<AlbumPlays> findTopAlbums(Long user_id, Pageable page);
 
     @Query("SELECT p.album_uri AS albumUri, MAX(p.album_name) AS albumName, MAX(p.album_image_url) AS albumImageUrl, MAX(p.artist_uri) AS artistUri, MAX(p.artist_name) AS artistName, COUNT(p) AS playCount FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1 AND p.artist_uri = ?2 AND p.album_uri IS NOT NULL GROUP BY p.album_uri ORDER BY COUNT(p) DESC, MAX(p.played_at) DESC")
-    List<AlbumPlays> find_top_albums_by_artist(Long user_id, String artist_uri, Pageable page);
+    List<AlbumPlays> findTopAlbumsByArtist(Long user_id, String artist_uri, Pageable page);
 }

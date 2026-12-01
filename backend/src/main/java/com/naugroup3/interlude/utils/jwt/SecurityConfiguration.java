@@ -24,7 +24,7 @@ public class SecurityConfiguration {
     private final AuthenticationProvider authentication_provider;
 
     @Bean
-    public CorsConfigurationSource cors_configuration_source() {
+    public CorsConfigurationSource corsConfigurationSource() {
         final CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of("http://127.0.0.1:8081", "http://localhost:8081", "https://interlude.sumii.me"));
         config.setAllowCredentials(true);
@@ -36,8 +36,8 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain security_filter_chain(HttpSecurity http) throws Exception {
-        http.cors(cors -> cors.configurationSource(cors_configuration_source()))
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable()) // no cross site request forgery since stateless
             .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/**", "/health", "/error").permitAll().anyRequest().authenticated())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

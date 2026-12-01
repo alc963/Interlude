@@ -15,7 +15,7 @@ export interface FriendRequestResponse {
 export interface PendingRequest {
     id: number;
     username: string;
-    sent_at: string;
+    sentAt: string;
 }
 
 export interface PendingRequestsResponse {

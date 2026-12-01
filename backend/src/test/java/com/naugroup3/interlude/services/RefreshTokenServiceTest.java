@@ -16,8 +16,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.naugroup3.interlude.exceptions.TokenRefreshException;
-import com.naugroup3.interlude.models.RefreshToken;
-import com.naugroup3.interlude.models.User;
+import com.naugroup3.interlude.entities.RefreshToken;
+import com.naugroup3.interlude.entities.User;
 import com.naugroup3.interlude.repositories.RefreshTokenRepository;
 import com.naugroup3.interlude.repositories.UserRepository;
 
