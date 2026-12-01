@@ -1,6 +1,6 @@
 package com.naugroup3.interlude.entities.itunes;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -48,7 +48,7 @@ public class ITunesTrackSampleMood {
 
     @CreationTimestamp
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created_at;
+    private Instant created_at;
 
     protected ITunesTrackSampleMood() {}
 

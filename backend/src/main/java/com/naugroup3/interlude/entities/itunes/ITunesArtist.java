@@ -1,6 +1,6 @@
 package com.naugroup3.interlude.entities.itunes;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -39,10 +39,10 @@ public final class ITunesArtist {
 
     @CreationTimestamp
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created_at;
+    private Instant created_at;
     @UpdateTimestamp
     @Column(nullable = false)
-    private LocalDateTime modified_at;
+    private Instant modified_at;
 
     public ITunesArtist(ITunesProxyArtist proxy) {
         this.id = proxy.getArtistId();
