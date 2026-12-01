@@ -1,76 +1,63 @@
-import { useState, type SubmitEvent  } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { ApiBridge } from '../bridge/api_bridge'
-import { validate_email, validate_password, validate_username } from '../utils/validation'
-import PageTitle from '../components/PageTitle'
+import { useState, type InputHTMLAttributes, type SubmitEvent } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { ApiBridge } from '../bridge/api_bridge';
+import PageTitle from '../components/PageTitle';
+import useUsernameCheck from '../hooks/useUsernameCheck';
+import { validate_email, validate_password, validate_username, type ValidationError } from '../utils/validation';
+
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { id: string, error: ValidationError };
+
+function Field({ id, error, ...input }: FieldProps) {
+  const errorId = `${id}-error`;
+  return (
+    <div>
+      <input {...input} id={id} className="input" aria-invalid={error !== null} aria-describedby={error ? errorId : undefined} />
+      {error && <p id={errorId} role="alert" className="mt-1 text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
 
 export default function Signup() {
-  const navigate = useNavigate()
-  const [username, setUsername] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  // a field shows its error once it has been edited, or after a submit attempt
+  const [edited, setEdited] = useState({ username: false, email: false, password: false });
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const usernameTaken = useUsernameCheck(username);
 
-  function validInput(input: string, validator: boolean)
-  {
-    let problem
-    
-    if (validator)
-    {
-      problem = validate_email(input)
-    } else {
-      problem = validate_password(input)
-    }
-    
-    if (problem) return setError(problem)
+  const errors = {
+    username: validate_username(username),
+    email: validate_email(email),
+    password: validate_password(password),
+  };
 
-    setError(null)
-    validUser(username)
-  }
-
-  async function validUser(username: string)
-  {
-    const problem = validate_username(username)
-    if (problem) 
-    {
-      return setError(problem)
-    } else {
-      setError(null);
-      const used = await ApiBridge.username_check(username)
-      if (used instanceof Response)
-      {
-        return setError("Something went wrong checking the username")
-      }
-
-      if (used.exists) 
-      {
-        return setError("This Username Already Exists")
-      } else {
-        return setError(null)
-      }
-    }
-    
+  function edit(field: keyof typeof edited, setValue: (value: string) => void, value: string) {
+    setValue(value);
+    setEdited((current) => ({ ...current, [field]: true }));
+    setFormError(null);
   }
 
   async function submit(e: SubmitEvent) {
-    e.preventDefault()
-    const problem = validate_username(username) ?? validate_email(email) ?? validate_password(password)
-    if (problem) return setError(problem)
+    e.preventDefault();
+    setEdited({ username: true, email: true, password: true });
+    setFormError(null);
+    if(errors.username || errors.email || errors.password) return;
 
-    setError(null)
-    setBusy(true)
+    setBusy(true);
     try {
-      const res = await ApiBridge.signup({ username, email: email.trim().toLowerCase(), password })
-      if (res instanceof Response) {
-        setError(res.status === 409 ? await res.text() : 'Something went wrong')
+      const res = await ApiBridge.signup({ username, email: email.trim().toLowerCase(), password });
+      if(res instanceof Response) {
+        setFormError(res.status === 409 ? await res.text() : 'Something went wrong');
       } else {
-        navigate('/connect')
+        navigate('/connect');
       }
     } catch {
-      setError("Can't reach the server")
+      setFormError("Can't reach the server");
     } finally {
-      setBusy(false)
+      setBusy(false);
     }
   }
 
@@ -79,18 +66,21 @@ export default function Signup() {
       <form onSubmit={submit} noValidate className="w-full max-w-sm space-y-4">
         <PageTitle title="Sign up" />
         <h1 className="text-2xl font-bold">Sign up</h1>
-        <input className="input" placeholder="Username" autoComplete="username"
-          value={username} onChange={(e) => {setUsername(e.target.value); validUser(e.target.value)}} />
-        <input className="input" type="email" placeholder="Email" autoComplete="email"
-          value={email} onChange={(e) => {setEmail(e.target.value); validInput(e.target.value, true)}} />
-        <input className="input" type="password" placeholder="Password (8+ characters)" autoComplete="new-password"
-          value={password} onChange={(e) => {setPassword(e.target.value); validInput(e.target.value, false)}} />
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+        <Field id="signup-username" placeholder="Username" autoComplete="username"
+          value={username} onChange={(e) => edit('username', setUsername, e.target.value)}
+          error={edited.username ? errors.username ?? usernameTaken : null} />
+        <Field id="signup-email" type="email" placeholder="Email" autoComplete="email"
+          value={email} onChange={(e) => edit('email', setEmail, e.target.value)}
+          error={edited.email ? errors.email : null} />
+        <Field id="signup-password" type="password" placeholder="Password (8+ characters)" autoComplete="new-password"
+          value={password} onChange={(e) => edit('password', setPassword, e.target.value)}
+          error={edited.password ? errors.password : null} />
+        {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
         <p className="text-center text-sm text-muted">
           Have an account? <Link to="/login" className="text-accent hover:underline">Log in</Link>
         </p>
       </form>
     </div>
-  )
+  );
 }

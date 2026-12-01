@@ -13,6 +13,13 @@ public final class AudioDecoder {
     public record Clip(float[] samples, double totalDuration) {}
     private record Probe(double durationSec, int channels) {}
 
+    // how decodeSkipIntro picks its window
+    private static final double MAX_WINDOW_SEC = 30.0;
+    private static final double LONG_TRACK_SEC = 60.0;
+    private static final double LONG_TRACK_INTRO_SEC = 30.0;
+    private static final double MEDIUM_TRACK_SEC = 30.0;
+    private static final double MEDIUM_TRACK_INTRO_FRACTION = 0.25;
+
     private AudioDecoder() {}
 
     public static float[] decode(String file_path, int sample_rate) {
@@ -22,20 +29,16 @@ public final class AudioDecoder {
 
     public static Clip decodeSkipIntro(String file_path, int sample_rate) {
         final Probe probe = probe(file_path);
-        final double total_duration_sec = probe.durationSec();
-        final double offset_duration_sec;
-        final double window_size_sec;
-        if(total_duration_sec > 60) {
-            offset_duration_sec = 30.0;
-            window_size_sec = 30.0;
-        } else if (total_duration_sec > 30) {
-            offset_duration_sec = total_duration_sec * 0.25;
-            window_size_sec = Math.min(30.0, total_duration_sec - offset_duration_sec);
-        } else {
-            offset_duration_sec = 0;
-            window_size_sec = Math.min(30.0, total_duration_sec);
-        }
-        return new Clip(decode(file_path, sample_rate, offset_duration_sec, window_size_sec, probe.channels()), total_duration_sec);
+        final double intro_sec = introLength(probe.durationSec());
+        final double window_sec = Math.min(MAX_WINDOW_SEC, probe.durationSec() - intro_sec);
+        return new Clip(decode(file_path, sample_rate, intro_sec, window_sec, probe.channels()), probe.durationSec());
+    }
+
+    // long tracks skip a fixed intro, medium ones a share of their length, short ones nothing
+    private static double introLength(double duration_sec) {
+        if(duration_sec > LONG_TRACK_SEC) return LONG_TRACK_INTRO_SEC;
+        if(duration_sec > MEDIUM_TRACK_SEC) return duration_sec * MEDIUM_TRACK_INTRO_FRACTION;
+        return 0;
     }
 
     private static Probe probe(String file_path) {

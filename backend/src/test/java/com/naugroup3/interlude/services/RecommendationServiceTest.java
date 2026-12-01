@@ -24,6 +24,7 @@ import com.naugroup3.interlude.responses.RecommendedTrack;
 import com.naugroup3.interlude.entities.itunes.ITunesTrack;
 import com.naugroup3.interlude.entities.itunes.ITunesTrackSampleMood;
 import com.naugroup3.interlude.entities.itunes.ServiceIdToITunesTrack;
+import com.naugroup3.interlude.repositories.itunes.AnalyzedTrack;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo;
 import com.naugroup3.interlude.repositories.spotify.SpotifyCurrentlyPlayingRepository;
@@ -39,13 +40,13 @@ class RecommendationServiceTest {
     @Mock private ITunesTrackRepository track_repo;
     @InjectMocks private RecommendationService service;
 
-    private static Object[] analyzed(long id, String genre, String mood, double level) {
+    private static AnalyzedTrack analyzed(long id, String genre, String mood, double level) {
         final ITunesTrack track = mock(ITunesTrack.class);
         when(track.getId()).thenReturn(id);
         when(track.getPrimary_genre_name()).thenReturn(genre);
         final MoodResult mood_result = new MoodResult(mood, level, level, level * 250, "C", Map.of(), "");
         final MusicAnalytics analytics = new MusicAnalytics(level, level, level, level, level, level, level);
-        return new Object[] { track, new ITunesTrackSampleMood(id, mood_result, analytics) };
+        return new AnalyzedTrack(track, new ITunesTrackSampleMood(id, mood_result, analytics));
     }
 
     @Test
@@ -66,8 +67,8 @@ class RecommendationServiceTest {
     @Test
     void returns_recommendations_for_listening_history() {
         // Arrange
-        final List<Object[]> seeds = List.<Object[]>of(analyzed(1L, "Rock", "Energetic", 0.9));
-        final List<Object[]> candidates = List.<Object[]>of(analyzed(2L, "Rock", "Energetic", 0.8));
+        final List<AnalyzedTrack> seeds = List.of(analyzed(1L, "Rock", "Energetic", 0.9));
+        final List<AnalyzedTrack> candidates = List.of(analyzed(2L, "Rock", "Energetic", 0.8));
         when(recently_played_repo.findRecentTrackUris(eq(7L), any(Pageable.class)))
             .thenReturn(List.of("spotify:track:seed"));
         when(currently_playing_repo.findById(7L)).thenReturn(Optional.empty());
@@ -87,8 +88,8 @@ class RecommendationServiceTest {
 
     @Test
     void ranks_similar_genre_and_mood_first() {
-        final List<Object[]> seeds = List.<Object[]>of(analyzed(1L, "Rock", "Energetic", 0.9));
-        final List<Object[]> candidates = List.of(
+        final List<AnalyzedTrack> seeds = List.of(analyzed(1L, "Rock", "Energetic", 0.9));
+        final List<AnalyzedTrack> candidates = List.of(
             analyzed(2L, "Classical", "Calm", 0.1),
             analyzed(3L, "Rock", "Energetic", 0.85),
             analyzed(4L, "Rock", "Calm", 0.3));

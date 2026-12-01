@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
  *   musicArtist: search the artist name -> itunes_artist
  *   album:       albums of each artist with that name -> itunes_collection
  *   song:        tracks of each album with a matching name -> itunes_track
- * resolve() only reads stored data and queues whichever lookup it is missing; run_next_lookup() works
+ * resolve() only reads stored data and queues whichever lookup it is missing; runNextLookup() works
  * through the queue one request at a time. Everything lives in the database so restarts lose nothing.
  */
 @Slf4j
@@ -89,41 +89,62 @@ public class ITunes {
     }
 
     public void resolve(GenericTrack track) {
-        if(track.serviceUri() == null || track.title() == null || track.artist() == null || track.album() == null) return;
-        if(database.serviceIdToItunesId(track.serviceUri()).isPresent()) return;
+        if(!isComplete(track) || isMatched(track)) return;
 
-        if(!lookupFinished(ITunesEntity.musicArtist, track.artist().toLowerCase(Locale.ROOT))) return;
+        if(!artistsReady(track.artist())) return;
         final List<ITunesArtist> artists = database.getArtistsIgnoreCase(track.artist());
 
-        boolean waiting = false;
-        for(ITunesArtist artist : artists) {
-            if(!lookupFinished(ITunesEntity.album, artist.getId().toString())) waiting = true;
-        }
-        if(waiting) return;
+        if(!albumsReady(artists)) return;
+        final List<ITunesCollection> albums = findAlbums(artists, track.album());
 
-        final List<ITunesCollection> albums = artists.stream()
-            .flatMap(artist -> database.getArtistAlbums(artist.getId()).stream())
-            .filter(album -> sameTitle(album.getName(), track.album()))
-            .toList();
-        for(ITunesCollection album : albums) {
-            if(!lookupFinished(ITunesEntity.song, album.getId().toString())) waiting = true;
-        }
-        if(waiting) return;
-
-        albums.stream()
-            .flatMap(album -> database.getAlbumTracks(album.getId()).stream())
-            .filter(itunes_track -> sameTitle(itunes_track.getName(), track.title()))
-            .findFirst()
+        if(!tracksReady(albums)) return;
+        findTrack(albums, track.title())
             .ifPresent(found -> database.saveServiceIdTrackIdMapping(track.serviceUri(), found.getId()));
     }
 
-    private boolean lookupFinished(ITunesEntity entity_type, String query) {
-        final Optional<ITunesLookup> lookup = database.getLookup(entity_type, query);
-        if(lookup.isEmpty()) {
-            database.queueLookup(entity_type, query);
-            return false;
+    private static boolean isComplete(GenericTrack track) {
+        return track.serviceUri() != null && track.title() != null && track.artist() != null && track.album() != null;
+    }
+
+    private boolean isMatched(GenericTrack track) {
+        return database.serviceIdToItunesId(track.serviceUri()).isPresent();
+    }
+
+    private boolean artistsReady(String artist) {
+        return finishedOrQueued(ITunesEntity.musicArtist, List.of(artist.toLowerCase(Locale.ROOT)));
+    }
+
+    private boolean albumsReady(List<ITunesArtist> artists) {
+        return finishedOrQueued(ITunesEntity.album, artists.stream().map(artist -> artist.getId().toString()).toList());
+    }
+
+    private boolean tracksReady(List<ITunesCollection> albums) {
+        return finishedOrQueued(ITunesEntity.song, albums.stream().map(album -> album.getId().toString()).toList());
+    }
+
+    private List<ITunesCollection> findAlbums(List<ITunesArtist> artists, String name) {
+        return artists.stream()
+            .flatMap(artist -> database.getArtistAlbums(artist.getId()).stream())
+            .filter(album -> sameTitle(album.getName(), name))
+            .toList();
+    }
+
+    private Optional<ITunesTrack> findTrack(List<ITunesCollection> albums, String title) {
+        return albums.stream()
+            .flatMap(album -> database.getAlbumTracks(album.getId()).stream())
+            .filter(track -> sameTitle(track.getName(), title))
+            .findFirst();
+    }
+
+    // true once every lookup has finished; queues all the missing ones rather than stopping at the first
+    private boolean finishedOrQueued(ITunesEntity entity_type, List<String> queries) {
+        boolean all_finished = true;
+        for(String query : queries) {
+            final Optional<ITunesLookup> lookup = database.getLookup(entity_type, query);
+            if(lookup.isEmpty()) database.queueLookup(entity_type, query);
+            if(lookup.isEmpty() || lookup.get().getStatus() == ITunesLookupStatus.pending) all_finished = false;
         }
-        return lookup.get().getStatus() != ITunesLookupStatus.pending;
+        return all_finished;
     }
 
     private static Duration retryDelay(HttpResponse<String> response, int attempts) {
