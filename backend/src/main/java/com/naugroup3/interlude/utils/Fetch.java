@@ -49,7 +49,10 @@ public class Fetch {
         try {
             final HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return response;
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             return null;
         }
     } 
@@ -81,6 +84,7 @@ public class Fetch {
             HttpRequest.Builder request_builder, TypeReference<T> type) {
         request_builder.header("Accept", "application/json");
         final HttpResponse<String> response = request(base_url, params, request_builder);
+        if (response == null) return new Expected.Failure<>(null);
         try {
             final T value = object_mapper.readValue(response.body(), type);
             return new Expected.Success<>(value);

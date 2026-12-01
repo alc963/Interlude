@@ -119,7 +119,7 @@ public class MusicAnalyzer {
     private static String extension(String url) {
         final String path = URI.create(url).getPath();
         if(path == null) return "";
-        final int dot = path == null ? -1 : path.lastIndexOf('.');
+        final int dot = path.lastIndexOf('.');
         return dot < 0 ? ".m4a" : path.substring(dot);
     }
 }

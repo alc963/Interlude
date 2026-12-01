@@ -1,6 +1,6 @@
 package com.naugroup3.interlude.entities.itunes;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -69,7 +69,7 @@ public final class ITunesTrack {
     @Column(nullable = true, length = 10)
     private String currency;
     @Column(nullable = true)
-    private LocalDateTime release_date;
+    private Instant release_date;
     @Column(nullable = true, length = 80)
     private String primary_genre_name;
 
@@ -87,10 +87,10 @@ public final class ITunesTrack {
 
     @CreationTimestamp
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created_at;
+    private Instant created_at;
     @UpdateTimestamp
     @Column(nullable = false)
-    private LocalDateTime modified_at;
+    private Instant modified_at;
 
     public ITunesTrack(ITunesProxyTrack track) {
         this.id = track.getTrackId();

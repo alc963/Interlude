@@ -1,6 +1,6 @@
 package com.naugroup3.interlude.entities.itunes;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -25,7 +25,7 @@ public class ServiceIdToITunesTrack {
 
     @CreationTimestamp
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created_at;
+    private Instant created_at;
 
     public ServiceIdToITunesTrack(String service_id, Long track_id) {
         this.service_id = service_id;
