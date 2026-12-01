@@ -16,7 +16,7 @@ import com.naugroup3.interlude.repositories.UserRepository;
 import com.naugroup3.interlude.responses.MeResponse;
 import com.naugroup3.interlude.responses.top.TopAlbum;
 import com.naugroup3.interlude.responses.top.TopArtist;
-import com.naugroup3.interlude.responses.top.TopArtistSummary;
+import com.naugroup3.interlude.responses.top.TopArtistWithSummary;
 import com.naugroup3.interlude.responses.top.TopGenre;
 import com.naugroup3.interlude.responses.top.TopMood;
 import com.naugroup3.interlude.responses.top.TopTrack;
@@ -54,10 +54,11 @@ public class MeController {
         return top_items_service.top_artists(current_user_service.require_user_id(principal), limit);
     }
 
-    @GetMapping("/top/artists/summary")
-    public TopArtistSummary topArtistSummary(@RequestParam String id, @RequestParam(defaultValue = "5") int limit, @AuthenticationPrincipal UserDetails principal) {
+    @GetMapping("/top/artists/summaries")
+    public List<TopArtistWithSummary> topArtistSummaries(@RequestParam(defaultValue = "5") int limit, @RequestParam(defaultValue = "3") int summaryLimit, @AuthenticationPrincipal UserDetails principal) {
         validate_limit(limit);
-        return top_items_service.top_artist_summary(current_user_service.require_user_id(principal), id, limit);
+        validate_limit(summaryLimit);
+        return top_items_service.top_artist_summaries(current_user_service.require_user_id(principal), limit, summaryLimit);
     }
 
     @GetMapping("/top/albums")

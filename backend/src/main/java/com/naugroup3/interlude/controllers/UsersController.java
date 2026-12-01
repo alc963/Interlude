@@ -17,7 +17,7 @@ import com.naugroup3.interlude.repositories.UserRepository;
 import com.naugroup3.interlude.responses.UserResponse;
 import com.naugroup3.interlude.responses.top.TopAlbum;
 import com.naugroup3.interlude.responses.top.TopArtist;
-import com.naugroup3.interlude.responses.top.TopArtistSummary;
+import com.naugroup3.interlude.responses.top.TopArtistWithSummary;
 import com.naugroup3.interlude.responses.top.TopGenre;
 import com.naugroup3.interlude.responses.top.TopMood;
 import com.naugroup3.interlude.responses.top.TopTrack;
@@ -67,10 +67,11 @@ public class UsersController {
         return top_items_service.top_artists(require_viewable_user_id(username, principal), limit);
     }
 
-    @GetMapping("/{username}/top/artists/summary")
-    public TopArtistSummary top_artist_summary(@PathVariable String username, @RequestParam String id, @RequestParam(defaultValue = "5") int limit, @AuthenticationPrincipal UserDetails principal) {
+    @GetMapping("/{username}/top/artists/summaries")
+    public List<TopArtistWithSummary> top_artist_summaries(@PathVariable String username, @RequestParam(defaultValue = "5") int limit, @RequestParam(defaultValue = "3") int summaryLimit, @AuthenticationPrincipal UserDetails principal) {
         MeController.validate_limit(limit);
-        return top_items_service.top_artist_summary(require_viewable_user_id(username, principal), id, limit);
+        MeController.validate_limit(summaryLimit);
+        return top_items_service.top_artist_summaries(require_viewable_user_id(username, principal), limit, summaryLimit);
     }
 
     @GetMapping("/{username}/top/albums")

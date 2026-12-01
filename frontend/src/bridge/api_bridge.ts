@@ -2,7 +2,7 @@ import { local_storage_get, local_storage_remove, local_storage_set } from "./lo
 import type { AuthTokenResponse, LoginRequest, LoginResponse, MeResponse, SignupRequest, SignupResponse, UsernameCheckResponse } from "./types/auth";
 import { jwt_expired } from "./jwt";
 import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedResponse } from "./types/spotify";
-import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
+import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummariesRequest, TopArtistSummariesResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
 import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";
 import type { UserResponse } from "./types/users";
 
@@ -218,8 +218,9 @@ export const ApiBridge = {
         return ApiBridge.get<TopAlbumsResponse>(`${top_path(username)}/albums`, clean_request(request));
     },
 
-    top_artist_summary(request: TopArtistSummaryRequest, username?: string) {
-        return ApiBridge.get<TopArtistSummaryResponse>(`${top_path(username)}/artists/summary`, clean_request(request));
+    // top artists with each one's top tracks and albums, in a single request
+    top_artist_summaries(request: TopArtistSummariesRequest = {}, username?: string) {
+        return ApiBridge.get<TopArtistSummariesResponse>(`${top_path(username)}/artists/summaries`, clean_request(request));
     },
 
     // returns every mood the user has listened to, so the chart can fold the tail into "Other"

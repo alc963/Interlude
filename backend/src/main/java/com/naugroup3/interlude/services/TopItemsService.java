@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.naugroup3.interlude.responses.top.TopAlbum;
 import com.naugroup3.interlude.responses.top.TopArtist;
-import com.naugroup3.interlude.responses.top.TopArtistSummary;
+import com.naugroup3.interlude.responses.top.TopArtistWithSummary;
 import com.naugroup3.interlude.responses.top.TopArtistRef;
 import com.naugroup3.interlude.responses.top.TopGenre;
 import com.naugroup3.interlude.responses.top.TopMood;
@@ -60,10 +60,14 @@ public class TopItemsService {
     }
 
     @Transactional(readOnly = true)
-    public TopArtistSummary top_artist_summary(Long user_id, String artist_uri, int limit) {
-        return new TopArtistSummary(
-            to_top_tracks(recently_played_repo.find_top_tracks_by_artist(user_id, artist_uri, PageRequest.of(0, limit))),
-            to_top_albums(recently_played_repo.find_top_albums_by_artist(user_id, artist_uri, PageRequest.of(0, limit))));
+    public List<TopArtistWithSummary> top_artist_summaries(Long user_id, int limit, int summary_limit) {
+        final PageRequest summary_page = PageRequest.of(0, summary_limit);
+        return top_artists(user_id, limit).stream()
+            .map(artist -> new TopArtistWithSummary(
+                artist,
+                to_top_tracks(recently_played_repo.find_top_tracks_by_artist(user_id, artist.id(), summary_page)),
+                to_top_albums(recently_played_repo.find_top_albums_by_artist(user_id, artist.id(), summary_page))))
+            .toList();
     }
 
     private List<TopTrack> to_top_tracks(List<TrackPlays> plays) {

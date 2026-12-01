@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { TopArtistsWithSummary } from "../bridge/types/interlude";
+import type { TopArtistSummariesResponse } from "../bridge/types/interlude";
 import Table from "./table/Table";
 
 const albumColumns = [
@@ -16,7 +16,7 @@ const trackColumns = [
 ];
 
 type TopArtistsInteractiveProps = {
-  data: TopArtistsWithSummary
+  data: TopArtistSummariesResponse
 };
 
 export default function TopArtistsInteractive({ data }: TopArtistsInteractiveProps) {
