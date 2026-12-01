@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent  } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiBridge } from '../bridge/api_bridge'
-import { validate_email, validate_password, validate_username } from '../bridge/validator'
+import { validate_email, validate_password, validate_username } from '../utils/validation'
 import PageTitle from '../components/PageTitle'
 
 export default function Signup() {

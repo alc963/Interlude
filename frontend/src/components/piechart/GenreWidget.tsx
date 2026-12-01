@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiBridge } from '../../bridge/api_bridge';
-import { group_top_moods, type PieSlice } from '../../bridge/types/music';
+import { group_top_slices, type PieSlice } from './slices';
 import type { TopGenresResponse } from '../../bridge/types/interlude';
 import MusicPieChart from './MusicPieChart';
 
@@ -21,7 +21,7 @@ function GenreWidget({ username }: { username?: string }) {
 
     getTopGenres(username).then((genres) => {
       if (!cancelled) {
-        setSlices(group_top_moods(genres.map((genre) => ({ name: genre.genre, value: genre.playCount }))));
+        setSlices(group_top_slices(genres.map((genre) => ({ name: genre.genre, value: genre.playCount }))));
         setError(null);
       }
     }).catch(() => {

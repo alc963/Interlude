@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ApiBridge } from '../../bridge/api_bridge';
-import { group_top_moods, type PieSlice } from '../../bridge/types/music';
+import { group_top_slices, type PieSlice } from './slices';
 import type { TopMoodsResponse } from '../../bridge/types/interlude';
 import MusicPieChart from './MusicPieChart';
 
@@ -21,7 +21,7 @@ function MoodWidget({ username }: { username?: string }) {
 
     getTopMoods(username).then((moods) => {
       if (!cancelled) {
-        setSlices(group_top_moods(moods.map((mood) => ({ name: mood.mood, value: mood.playCount }))));
+        setSlices(group_top_slices(moods.map((mood) => ({ name: mood.mood, value: mood.playCount }))));
         setError(null);
       }
     }).catch(() => {

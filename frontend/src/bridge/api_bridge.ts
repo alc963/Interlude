@@ -1,6 +1,6 @@
 import { local_storage_get, local_storage_remove, local_storage_set } from "./local_storage";
 import type { AuthTokenResponse, LoginRequest, LoginResponse, MeResponse, SignupRequest, SignupResponse, UsernameCheckResponse } from "./types/auth";
-import { jwt_expired } from "./validator";
+import { jwt_expired } from "./jwt";
 import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedResponse } from "./types/spotify";
 import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
 import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";

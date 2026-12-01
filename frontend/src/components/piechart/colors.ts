@@ -1,28 +1,3 @@
-export type Artist = {
-    id?: string;
-    name: string;
-    artistArtUrl?: string;
-};
-
-export type Album = {
-    id?: string;
-    name: string;
-    artists: Artist[];
-    albumArtUrl?: string;
-    playCount?: number;
-};
-
-export type Track = {
-    id?: string;
-    name: string;
-    artists: Artist[];
-    album: string;
-    duration?: number;
-    playCount?: number;
-    rank?: number;
-    albumArtUrl?: string;
-};
-
 export function getGenreColor(genre: string) {
     return genreColors[genre.toLowerCase()] ?? genreColors['fallbackColor'];
 };
@@ -50,25 +25,6 @@ const genreColors: Record<string, string> = {
     'country': '#F4A261',
     'folk': '#8D99AE',
     'blues': '#2EC4B6',
-};
-
-export type PieSlice = {
-    name: string;
-    value: number;
-};
-
-export const OTHER_MOOD = 'Other';
-export const TOP_MOOD_SLICES = 4;
-
-// Keeps the top `top_count` moods as their own slices and folds the rest into one "Other" slice,
-// so the chart still sums to the user's total listens.
-export function group_top_moods(moods: PieSlice[], top_count = TOP_MOOD_SLICES): PieSlice[] {
-    const sorted = moods
-        .filter((mood) => mood.value > 0)
-        .sort((a, b) => b.value - a.value);
-    const top = sorted.slice(0, top_count);
-    const other_total = sorted.slice(top_count).reduce((total, mood) => total + mood.value, 0);
-    return other_total > 0 ? [...top, { name: OTHER_MOOD, value: other_total }] : top;
 };
 
 export function getMoodColor(mood: string) {
