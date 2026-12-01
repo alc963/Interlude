@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import com.naugroup3.interlude.responses.RecommendedTrack;
@@ -48,9 +50,39 @@ class RecommendationServiceTest {
 
     @Test
     void returns_empty_without_history() {
+        // Arrange
         when(recently_played_repo.findRecentTrackUris(eq(7L), any(Pageable.class))).thenReturn(List.of());
         when(currently_playing_repo.findById(7L)).thenReturn(Optional.empty());
-        assertThat(service.recommend(7L, 10)).isEmpty();
+
+        // Act
+        final List<RecommendedTrack> recommendations = service.recommend(7L, 10);
+
+        // Assert
+        assertThat(recommendations).isEmpty();
+        verify(recently_played_repo).findRecentTrackUris(7L, PageRequest.of(0, 200));
+        verify(currently_playing_repo).findById(7L);
+    }
+
+    @Test
+    void returns_recommendations_for_listening_history() {
+        // Arrange
+        final List<Object[]> seeds = List.<Object[]>of(analyzed(1L, "Rock", "Energetic", 0.9));
+        final List<Object[]> candidates = List.<Object[]>of(analyzed(2L, "Rock", "Energetic", 0.8));
+        when(recently_played_repo.findRecentTrackUris(eq(7L), any(Pageable.class)))
+            .thenReturn(List.of("spotify:track:seed"));
+        when(currently_playing_repo.findById(7L)).thenReturn(Optional.empty());
+        when(service_id_repo.findAllById(any()))
+            .thenReturn(List.of(new ServiceIdToITunesTrack("spotify:track:seed", 1L)));
+        when(track_repo.findAnalyzedTracks(anyCollection())).thenReturn(seeds);
+        when(track_repo.findAnalyzedTracksExcluding(anyCollection())).thenReturn(candidates);
+
+        // Act
+        final List<RecommendedTrack> recommendations = service.recommend(7L, 10);
+
+        // Assert
+        assertThat(recommendations).isNotEmpty();
+        assertThat(recommendations).extracting(RecommendedTrack::id).containsExactly(2L);
+        verify(recently_played_repo).findRecentTrackUris(7L, PageRequest.of(0, 200));
     }
 
     @Test
