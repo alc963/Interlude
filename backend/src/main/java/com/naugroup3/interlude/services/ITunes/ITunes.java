@@ -12,14 +12,14 @@ import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import com.naugroup3.interlude.models.itunes.ITunesArtist;
-import com.naugroup3.interlude.models.itunes.ITunesCollection;
-import com.naugroup3.interlude.models.itunes.ITunesEntity;
-import com.naugroup3.interlude.models.itunes.ITunesLookup;
-import com.naugroup3.interlude.models.itunes.ITunesLookupStatus;
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
-import com.naugroup3.interlude.models.spotify.SpotifyTrack;
-import com.naugroup3.interlude.models.spotify.SpotifyTracksFetchedEvent;
+import com.naugroup3.interlude.entities.itunes.ITunesArtist;
+import com.naugroup3.interlude.entities.itunes.ITunesCollection;
+import com.naugroup3.interlude.external.itunes.ITunesEntity;
+import com.naugroup3.interlude.entities.itunes.ITunesLookup;
+import com.naugroup3.interlude.entities.itunes.ITunesLookupStatus;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
+import com.naugroup3.interlude.external.spotify.SpotifyTrack;
+import com.naugroup3.interlude.events.SpotifyTracksFetchedEvent;
 import com.naugroup3.interlude.services.MusicAnalyzer.MusicAnalyzer;
 import com.naugroup3.interlude.utils.Expected;
 

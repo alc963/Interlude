@@ -19,7 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.view.RedirectView;
 
-import com.naugroup3.interlude.models.spotify.SpotifyTokenResponse;
+import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
 import com.naugroup3.interlude.services.Spotify.SpotifyOAuthService;
 import com.naugroup3.interlude.services.Spotify.SpotifySessionService;

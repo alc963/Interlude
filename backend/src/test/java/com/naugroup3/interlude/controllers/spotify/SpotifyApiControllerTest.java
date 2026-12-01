@@ -21,8 +21,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.spotify.CurrentlyPlayingResponse;
-import com.naugroup3.interlude.models.spotify.RecentlyPlayedResponse;
+import com.naugroup3.interlude.external.spotify.CurrentlyPlayingResponse;
+import com.naugroup3.interlude.external.spotify.RecentlyPlayedResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
 import com.naugroup3.interlude.services.Spotify.SpotifyApiClient;
 import com.naugroup3.interlude.services.Spotify.SpotifySessionService;

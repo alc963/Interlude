@@ -9,7 +9,7 @@ import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import com.naugroup3.interlude.models.spotify.SpotifyTokenResponse;
+import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 
 @Service
 public class SpotifyOAuthService {

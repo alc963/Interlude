@@ -8,8 +8,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 
-import com.naugroup3.interlude.models.spotify.SpotifySession;
-import com.naugroup3.interlude.models.spotify.SpotifyTokenResponse;
+import com.naugroup3.interlude.entities.spotify.SpotifySession;
+import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 import com.naugroup3.interlude.repositories.spotify.SpotifySessionRepository;
 
 // to act on behalf of users

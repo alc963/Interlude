@@ -17,8 +17,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 
-import com.naugroup3.interlude.models.spotify.SpotifySession;
-import com.naugroup3.interlude.models.spotify.SpotifyTokenResponse;
+import com.naugroup3.interlude.entities.spotify.SpotifySession;
+import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 import com.naugroup3.interlude.repositories.spotify.SpotifySessionRepository;
 
 @ExtendWith(MockitoExtension.class)

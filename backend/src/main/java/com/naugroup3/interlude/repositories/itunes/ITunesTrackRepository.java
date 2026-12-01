@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
 
 public interface ITunesTrackRepository extends JpaRepository<ITunesTrack, Long> {
     List<ITunesTrack> findByCollection_id(Long collection_id);

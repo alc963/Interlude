@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.RecommendedTrack;
+import com.naugroup3.interlude.responses.RecommendedTrack;
 import com.naugroup3.interlude.services.CurrentUserService;
 import com.naugroup3.interlude.services.RecommendationService;
 

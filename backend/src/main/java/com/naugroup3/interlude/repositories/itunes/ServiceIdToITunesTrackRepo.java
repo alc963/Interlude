@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import com.naugroup3.interlude.models.itunes.ServiceIdToITunesTrack;
+import com.naugroup3.interlude.entities.itunes.ServiceIdToITunesTrack;
 
 public interface ServiceIdToITunesTrackRepo extends JpaRepository<ServiceIdToITunesTrack, String>  {
     interface UnmatchedTrack {

@@ -10,11 +10,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import com.naugroup3.interlude.models.spotify.CurrentlyPlayingResponse;
-import com.naugroup3.interlude.models.spotify.RecentlyPlayedResponse;
-import com.naugroup3.interlude.models.spotify.SpotifyFullArtist;
-import com.naugroup3.interlude.models.spotify.SpotifyTrack;
-import com.naugroup3.interlude.models.spotify.SpotifyTracksFetchedEvent;
+import com.naugroup3.interlude.external.spotify.CurrentlyPlayingResponse;
+import com.naugroup3.interlude.external.spotify.RecentlyPlayedResponse;
+import com.naugroup3.interlude.external.spotify.SpotifyFullArtist;
+import com.naugroup3.interlude.external.spotify.SpotifyTrack;
+import com.naugroup3.interlude.events.SpotifyTracksFetchedEvent;
 
 @Service 
 public class SpotifyApiClient {

@@ -1,6 +1,5 @@
 package com.naugroup3.interlude.controllers;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,10 +16,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.Friendship;
-import com.naugroup3.interlude.models.User;
+import com.naugroup3.interlude.entities.Friendship;
+import com.naugroup3.interlude.entities.User;
 import com.naugroup3.interlude.repositories.FriendshipRepository;
 import com.naugroup3.interlude.repositories.UserRepository;
+import com.naugroup3.interlude.responses.FriendRequestResponse;
+import com.naugroup3.interlude.responses.FriendResponse;
+import com.naugroup3.interlude.responses.PendingRequest;
+import com.naugroup3.interlude.responses.PendingRequestsResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
 
 import lombok.RequiredArgsConstructor;
@@ -29,11 +32,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/friends")
 @RequiredArgsConstructor
 public class FriendsController {
-    public record FriendResponse(Long id, String username, Instant since) {}
-    public record FriendRequestResponse(Long id, String username, Friendship.Status status) {}
-    public record PendingRequest(Long id, String username, Instant sent_at) {}
-    public record PendingRequestsResponse(List<PendingRequest> incoming, List<PendingRequest> outgoing) {}
-
     private final FriendshipRepository friendship_repository;
     private final UserRepository user_repository;
     private final CurrentUserService current_user_service;

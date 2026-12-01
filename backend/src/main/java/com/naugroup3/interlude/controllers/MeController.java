@@ -11,14 +11,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.User;
-import com.naugroup3.interlude.models.top.TopAlbum;
-import com.naugroup3.interlude.models.top.TopArtist;
-import com.naugroup3.interlude.models.top.TopArtistSummary;
-import com.naugroup3.interlude.models.top.TopGenre;
-import com.naugroup3.interlude.models.top.TopMood;
-import com.naugroup3.interlude.models.top.TopTrack;
+import com.naugroup3.interlude.entities.User;
 import com.naugroup3.interlude.repositories.UserRepository;
+import com.naugroup3.interlude.responses.MeResponse;
+import com.naugroup3.interlude.responses.top.TopAlbum;
+import com.naugroup3.interlude.responses.top.TopArtist;
+import com.naugroup3.interlude.responses.top.TopArtistSummary;
+import com.naugroup3.interlude.responses.top.TopGenre;
+import com.naugroup3.interlude.responses.top.TopMood;
+import com.naugroup3.interlude.responses.top.TopTrack;
 import com.naugroup3.interlude.services.CurrentUserService;
 import com.naugroup3.interlude.services.TopItemsService;
 
@@ -28,9 +29,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/me")
 @RequiredArgsConstructor
 public class MeController {
-    public record MeResponse(String username, String email) {
-    }
-
     private final UserRepository user_repository;
     private final CurrentUserService current_user_service;
     private final TopItemsService top_items_service;

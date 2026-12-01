@@ -18,10 +18,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Pageable;
 
-import com.naugroup3.interlude.models.RecommendedTrack;
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
-import com.naugroup3.interlude.models.itunes.ITunesTrackSampleMood;
-import com.naugroup3.interlude.models.itunes.ServiceIdToITunesTrack;
+import com.naugroup3.interlude.responses.RecommendedTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrackSampleMood;
+import com.naugroup3.interlude.entities.itunes.ServiceIdToITunesTrack;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo;
 import com.naugroup3.interlude.repositories.spotify.SpotifyCurrentlyPlayingRepository;

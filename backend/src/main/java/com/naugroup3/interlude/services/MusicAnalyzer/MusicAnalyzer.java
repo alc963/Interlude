@@ -17,8 +17,8 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
-import com.naugroup3.interlude.models.itunes.ITunesTrackSampleMood;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrackSampleMood;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackSampleMoodRepository;
 import com.naugroup3.interlude.services.MusicAnalyzer.mood_detector.MoodDetector;

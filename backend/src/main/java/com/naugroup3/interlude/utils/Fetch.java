@@ -19,8 +19,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.naugroup3.interlude.models.itunes.ITunesResultBase;
-import com.naugroup3.interlude.models.itunes.ITunesResultDeserializer;
+
+import com.naugroup3.interlude.external.itunes.ITunesResultBase;
+import com.naugroup3.interlude.external.itunes.ITunesResultDeserializer;
 
 public class Fetch {
     private static final ObjectMapper object_mapper = new ObjectMapper()

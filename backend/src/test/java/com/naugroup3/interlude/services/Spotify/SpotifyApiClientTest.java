@@ -18,10 +18,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
-import com.naugroup3.interlude.models.spotify.CurrentlyPlayingResponse;
-import com.naugroup3.interlude.models.spotify.SpotifyArtist;
-import com.naugroup3.interlude.models.spotify.SpotifyImage;
-import com.naugroup3.interlude.models.spotify.SpotifyTrack;
+import com.naugroup3.interlude.external.spotify.CurrentlyPlayingResponse;
+import com.naugroup3.interlude.external.spotify.SpotifyArtist;
+import com.naugroup3.interlude.external.spotify.SpotifyImage;
+import com.naugroup3.interlude.external.spotify.SpotifyTrack;
 
 class SpotifyApiClientTest {
     private MockRestServiceServer mock_server;

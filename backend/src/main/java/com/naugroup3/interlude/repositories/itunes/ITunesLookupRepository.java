@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.naugroup3.interlude.models.itunes.ITunesEntity;
-import com.naugroup3.interlude.models.itunes.ITunesLookup;
+import com.naugroup3.interlude.external.itunes.ITunesEntity;
+import com.naugroup3.interlude.entities.itunes.ITunesLookup;
 
 public interface ITunesLookupRepository extends JpaRepository<ITunesLookup, UUID> {
     @Query("SELECT l FROM ITunesLookup l WHERE l.entity_type = ?1 AND l.query = ?2")

@@ -10,51 +10,31 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 
-import com.naugroup3.interlude.models.User;
-import com.naugroup3.interlude.models.RefreshToken;
+import com.naugroup3.interlude.entities.RefreshToken;
+import com.naugroup3.interlude.entities.User;
+import com.naugroup3.interlude.exceptions.TokenRefreshException;
 import com.naugroup3.interlude.repositories.UserRepository;
+import com.naugroup3.interlude.requests.LoginRequest;
+import com.naugroup3.interlude.requests.SignupRequest;
+import com.naugroup3.interlude.requests.TokenRefreshRequest;
+import com.naugroup3.interlude.responses.TokenResponse;
+import com.naugroup3.interlude.responses.UsernameCheckResponse;
 import com.naugroup3.interlude.services.RefreshTokenService;
 import com.naugroup3.interlude.services.UsernameService;
 import com.naugroup3.interlude.utils.Validator;
 import com.naugroup3.interlude.utils.jwt.JWTUtils;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.dao.DataIntegrityViolationException;
-import com.naugroup3.interlude.exceptions.TokenRefreshException;
 
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
 public class AuthenticationController {
-    public record LoginRequest(
-            @NotBlank(message = "Email can't be blank") String email,
-            @NotBlank @Size(min = 8, message = "Password must be at least 8 charcters long") String password) {
-    }
-
-    public record SignupRequest(
-            @NotBlank(message = "Username can't be blank") @Pattern(regexp = Validator.USERNAME_REGEX, message = "Username must be 3-16 characters: letters, numbers, _ or -") String username,
-            @Email(message = "Invalid email format") @NotBlank(message = "Email can't be blank") String email,
-            @NotBlank(message = "Password can't be blank") @Size(min = 8, message = "Password must be at least 8 charcters long") String password) {
-    }
-
-    public record TokenRefreshRequest(@NotBlank String refreshToken) {
-    }
-
-    public record TokenResponse(String accessToken, String tokenType, String refreshToken) {
-    }
-
-    public record UsernameCheckResponse(boolean exists) {
-    }
-
     private final UserRepository user_repository;
     private final UsernameService username_service;
     private final PasswordEncoder password_encoder;

@@ -19,8 +19,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.Friendship;
-import com.naugroup3.interlude.models.User;
+import com.naugroup3.interlude.entities.Friendship;
+import com.naugroup3.interlude.entities.User;
 import com.naugroup3.interlude.repositories.FriendshipRepository;
 import com.naugroup3.interlude.repositories.UserRepository;
 import com.naugroup3.interlude.services.CurrentUserService;

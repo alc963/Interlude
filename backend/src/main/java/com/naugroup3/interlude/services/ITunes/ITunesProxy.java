@@ -12,15 +12,16 @@ import java.util.function.Function;
 import org.springframework.dao.DataAccessException;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.naugroup3.interlude.models.itunes.ITunesArtist;
-import com.naugroup3.interlude.models.itunes.ITunesCollection;
-import com.naugroup3.interlude.models.itunes.ITunesEntity;
-import com.naugroup3.interlude.models.itunes.ITunesProxyArtist;
-import com.naugroup3.interlude.models.itunes.ITunesProxyCollection;
-import com.naugroup3.interlude.models.itunes.ITunesProxyTrack;
-import com.naugroup3.interlude.models.itunes.ITunesResponse;
-import com.naugroup3.interlude.models.itunes.ITunesResultBase;
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
+
+import com.naugroup3.interlude.entities.itunes.ITunesArtist;
+import com.naugroup3.interlude.entities.itunes.ITunesCollection;
+import com.naugroup3.interlude.external.itunes.ITunesEntity;
+import com.naugroup3.interlude.external.itunes.ITunesProxyArtist;
+import com.naugroup3.interlude.external.itunes.ITunesProxyCollection;
+import com.naugroup3.interlude.external.itunes.ITunesProxyTrack;
+import com.naugroup3.interlude.external.itunes.ITunesResponse;
+import com.naugroup3.interlude.external.itunes.ITunesResultBase;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
 import com.naugroup3.interlude.utils.Expected;
 import com.naugroup3.interlude.utils.Fetch;
 

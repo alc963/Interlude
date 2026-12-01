@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-import com.naugroup3.interlude.models.spotify.SpotifyRecentlyPlayed;
+import com.naugroup3.interlude.entities.spotify.SpotifyRecentlyPlayed;
 
 public interface SpotifyRecentlyPlayedRepository extends JpaRepository<SpotifyRecentlyPlayed, Long> {
     @Query("SELECT MAX(p.played_at) FROM SpotifyRecentlyPlayed p WHERE p.user_id = ?1")
