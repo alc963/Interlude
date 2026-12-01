@@ -24,7 +24,7 @@ class MigrationOrderTest {
     private static List<String> file_names;
 
     @BeforeAll
-    static void load_migrations() throws IOException, URISyntaxException {
+    static void loadMigrations() throws IOException, URISyntaxException {
         URL directory = MigrationOrderTest.class.getClassLoader().getResource("db/migration");
         assertThat(directory).as("db/migration on the classpath").isNotNull();
         try(Stream<Path> files = Files.list(Path.of(directory.toURI()))) {
@@ -32,7 +32,7 @@ class MigrationOrderTest {
         }
     }
 
-    private static int version_of(String file_name) {
+    private static int versionOf(String file_name) {
         Matcher matcher = MIGRATION_NAME.matcher(file_name);
         matcher.matches();
         return Integer.parseInt(matcher.group(1));
@@ -54,7 +54,7 @@ class MigrationOrderTest {
     void versions_are_unique() {
         Map<Integer, List<String>> duplicates = file_names.stream()
             .filter(name -> MIGRATION_NAME.matcher(name).matches())
-            .collect(Collectors.groupingBy(MigrationOrderTest::version_of))
+            .collect(Collectors.groupingBy(MigrationOrderTest::versionOf))
             .entrySet().stream()
             .filter(entry -> entry.getValue().size() > 1)
             .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
@@ -66,7 +66,7 @@ class MigrationOrderTest {
     void versions_start_at_one_without_gaps() {
         List<Integer> versions = file_names.stream()
             .filter(name -> MIGRATION_NAME.matcher(name).matches())
-            .map(MigrationOrderTest::version_of)
+            .map(MigrationOrderTest::versionOf)
             .distinct()
             .sorted()
             .toList();

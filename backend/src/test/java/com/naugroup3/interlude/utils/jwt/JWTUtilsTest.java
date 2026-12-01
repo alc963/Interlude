@@ -34,7 +34,7 @@ class JWTUtilsTest {
         return User.withUsername(username).password("password").authorities("USER").build();
     }
 
-    private static String token_with(String secret, String subject, Date expiration) {
+    private static String tokenWith(String secret, String subject, Date expiration) {
         return Jwts.builder()
                 .setSubject(subject)
                 .setIssuedAt(new Date())
@@ -46,7 +46,7 @@ class JWTUtilsTest {
     @Test
     void generated_token_uses_configured_expiration() {
         ReflectionTestUtils.setField(jwt_utils, "expiration_time_ms", 1000L * 60 * 60 * 24 * 60);
-        final String token = jwt_utils.generate_token("user@example.com");
+        final String token = jwt_utils.generateToken("user@example.com");
         final long sixty_days_ms = 1000L * 60 * 60 * 24 * 60;
         final long exp = Jwts.parserBuilder()
                 .setSigningKey(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
@@ -56,44 +56,44 @@ class JWTUtilsTest {
 
     @Test
     void validates_token_for_matching_user() {
-        final String token = jwt_utils.generate_token("user@example.com");
-        assertThat(jwt_utils.validate_token(token, user("user@example.com"))).isTrue();
+        final String token = jwt_utils.generateToken("user@example.com");
+        assertThat(jwt_utils.validateToken(token, user("user@example.com"))).isTrue();
     }
 
     @Test
     void rejects_token_for_different_user() {
-        final String token = jwt_utils.generate_token("user@example.com");
-        assertThat(jwt_utils.validate_token(token, user("other@example.com"))).isFalse();
+        final String token = jwt_utils.generateToken("user@example.com");
+        assertThat(jwt_utils.validateToken(token, user("other@example.com"))).isFalse();
     }
 
     @Test
     void rejects_expired_token() {
-        final String token = token_with(SECRET, "user@example.com", new Date(System.currentTimeMillis() - 60_000));
-        assertThatThrownBy(() -> jwt_utils.extract_email(token)).isInstanceOf(ExpiredJwtException.class);
-        assertThatThrownBy(() -> jwt_utils.validate_token(token, user("user@example.com")))
+        final String token = tokenWith(SECRET, "user@example.com", new Date(System.currentTimeMillis() - 60_000));
+        assertThatThrownBy(() -> jwt_utils.extractEmail(token)).isInstanceOf(ExpiredJwtException.class);
+        assertThatThrownBy(() -> jwt_utils.validateToken(token, user("user@example.com")))
                 .isInstanceOf(ExpiredJwtException.class);
     }
 
     @Test
     void rejects_token_signed_with_another_secret() {
-        final String token = token_with(OTHER_SECRET, "user@example.com",
+        final String token = tokenWith(OTHER_SECRET, "user@example.com",
                 new Date(System.currentTimeMillis() + 60_000));
-        assertThatThrownBy(() -> jwt_utils.extract_email(token)).isInstanceOf(JwtException.class);
+        assertThatThrownBy(() -> jwt_utils.extractEmail(token)).isInstanceOf(JwtException.class);
     }
 
     @Test
     void rejects_tampered_token() {
-        final String token = jwt_utils.generate_token("user@example.com");
+        final String token = jwt_utils.generateToken("user@example.com");
         final String[] parts = token.split("\\.");
         final String forged_payload = java.util.Base64.getUrlEncoder().withoutPadding()
                 .encodeToString("{\"sub\":\"admin@example.com\",\"exp\":99999999999}".getBytes(StandardCharsets.UTF_8));
-        assertThatThrownBy(() -> jwt_utils.extract_email(parts[0] + "." + forged_payload + "." + parts[2]))
+        assertThatThrownBy(() -> jwt_utils.extractEmail(parts[0] + "." + forged_payload + "." + parts[2]))
                 .isInstanceOf(JwtException.class);
     }
 
     @Test
     void rejects_malformed_token() {
-        assertThatThrownBy(() -> jwt_utils.extract_email("not-a-jwt")).isInstanceOf(JwtException.class);
-        assertThatThrownBy(() -> jwt_utils.extract_email("")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> jwt_utils.extractEmail("not-a-jwt")).isInstanceOf(JwtException.class);
+        assertThatThrownBy(() -> jwt_utils.extractEmail("")).isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
-import { EMAIL_ERROR, PASSWORD_ERROR, USERNAME_ERROR, jwt_expired, validate_email, validate_password, validate_username } from '../src/bridge/validator';
+import { EMAIL_ERROR, PASSWORD_ERROR, USERNAME_ERROR, validate_email, validate_password, validate_username } from '../src/utils/validation';
+import { jwt_expired } from '../src/bridge/jwt';
 import { local_storage_listen, local_storage_remove } from '../src/bridge/local_storage';
 
 describe("Input Validation", () => {

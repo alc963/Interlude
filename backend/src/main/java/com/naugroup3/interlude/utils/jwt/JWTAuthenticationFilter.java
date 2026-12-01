@@ -48,12 +48,12 @@ public class JWTAuthenticationFilter extends OncePerRequestFilter {
         final String jwt = auth_header.substring(7);
 
         try {
-            final String user_email = jwt_utils.extract_email(jwt);
+            final String user_email = jwt_utils.extractEmail(jwt);
 
             if (user_email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 final UserDetails user_details = this.user_details_service.loadUserByUsername(user_email);
 
-                if (jwt_utils.validate_token(jwt, user_details)) {
+                if (jwt_utils.validateToken(jwt, user_details)) {
                     final UsernamePasswordAuthenticationToken auth_token = new UsernamePasswordAuthenticationToken(user_details, null, user_details.getAuthorities());
                     final WebAuthenticationDetails details = new WebAuthenticationDetailsSource().buildDetails(request);
                     auth_token.setDetails(details);

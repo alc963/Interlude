@@ -9,10 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.view.RedirectView;
 
-import com.naugroup3.interlude.models.spotify.SpotifyTokenResponse;
+import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
-import com.naugroup3.interlude.services.Spotify.SpotifyOAuthService;
-import com.naugroup3.interlude.services.Spotify.SpotifySessionService;
+import com.naugroup3.interlude.services.spotify.SpotifyOAuthService;
+import com.naugroup3.interlude.services.spotify.SpotifySessionService;
 
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -42,7 +42,7 @@ public class SpotifyOAuthController {
 
     @GetMapping("/login")
     public RedirectView startSpotifyLogin(@RequestParam(required = false) String token, HttpSession session) {
-        Long userId = currentUserService.require_user_id(token);
+        Long userId = currentUserService.requireUserId(token);
         
         byte[] stateBytes = new byte[32];
         new SecureRandom().nextBytes(stateBytes);

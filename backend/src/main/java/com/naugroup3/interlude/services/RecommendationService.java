@@ -12,14 +12,14 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.naugroup3.interlude.models.RecommendedTrack;
-import com.naugroup3.interlude.models.itunes.ITunesTrack;
-import com.naugroup3.interlude.models.itunes.ITunesTrackSampleMood;
+import com.naugroup3.interlude.responses.RecommendedTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrack;
+import com.naugroup3.interlude.entities.itunes.ITunesTrackSampleMood;
 import com.naugroup3.interlude.repositories.itunes.ITunesTrackRepository;
 import com.naugroup3.interlude.repositories.itunes.ServiceIdToITunesTrackRepo;
 import com.naugroup3.interlude.repositories.spotify.SpotifyCurrentlyPlayingRepository;
 import com.naugroup3.interlude.repositories.spotify.SpotifyRecentlyPlayedRepository;
-import com.naugroup3.interlude.services.ITunes.ITunes;
+import com.naugroup3.interlude.services.itunes.ITunes;
 
 @Service
 public class RecommendationService {
@@ -50,7 +50,7 @@ public class RecommendationService {
     @Transactional(readOnly = true)
     public List<RecommendedTrack> recommend(Long user_id, int limit) {
         final List<String> seed_uris = new ArrayList<>(
-            recently_played_repo.find_recent_track_uris(user_id, PageRequest.of(0, HISTORY_SIZE))
+            recently_played_repo.findRecentTrackUris(user_id, PageRequest.of(0, HISTORY_SIZE))
         );
 
         currently_playing_repo.findById(user_id).ifPresent(now -> {
@@ -64,7 +64,7 @@ public class RecommendationService {
         if(uri_to_track_id.isEmpty()) return List.of();
 
         final Map<Long, Analyzed> analyzed_seeds = new HashMap<>();
-        for(Object[] row : track_repo.find_analyzed_tracks(uri_to_track_id.values()))
+        for(Object[] row : track_repo.findAnalyzedTracks(uri_to_track_id.values()))
             analyzed_seeds.put(((ITunesTrack)row[0]).getId(), new Analyzed((ITunesTrack)row[0], (ITunesTrackSampleMood)row[1]));
 
         final List<Analyzed> seeds = seed_uris.stream()
@@ -74,51 +74,51 @@ public class RecommendationService {
             .toList();
         if(seeds.isEmpty()) return List.of();
 
-        final Map<String, Double> genre_share = fractional_share_of_mapping(seeds.stream().map(s -> s.track().getPrimary_genre_name()).toList());
-        final Map<String, Double> mood_share = fractional_share_of_mapping(seeds.stream().map(s -> s.mood().getMood()).toList());
-        final double[] taste = average_vectors(seeds.stream().map(s -> normalized_features(s.mood())).toList());
+        final Map<String, Double> genre_share = fractionalShareOfMapping(seeds.stream().map(s -> s.track().getPrimary_genre_name()).toList());
+        final Map<String, Double> mood_share = fractionalShareOfMapping(seeds.stream().map(s -> s.mood().getMood()).toList());
+        final double[] taste = averageVectors(seeds.stream().map(s -> normalizedFeatures(s.mood())).toList());
 
         // filter off listened to music
         final Set<Long> listened = new HashSet<>(uri_to_track_id.values());
-        final Set<String> seen_songs = new HashSet<>(seeds.stream().map(s -> song_key(s.track())).toList());
-        return track_repo.find_analyzed_tracks_excluding(listened).stream()
+        final Set<String> seen_songs = new HashSet<>(seeds.stream().map(s -> songKey(s.track())).toList());
+        return track_repo.findAnalyzedTracksExcluding(listened).stream()
             .map(row -> new Analyzed((ITunesTrack)row[0], (ITunesTrackSampleMood)row[1]))
-            .filter(candidate -> seen_songs.add(song_key(candidate.track())))
+            .filter(candidate -> seen_songs.add(songKey(candidate.track())))
             .map(candidate -> new Scored(candidate,
                 GENRE_WEIGHT * genre_share.getOrDefault(candidate.track().getPrimary_genre_name(), 0.0)
                 + MOOD_WEIGHT * mood_share.getOrDefault(candidate.mood().getMood(), 0.0)
-                + FEATURE_WEIGHT * similarity(taste, normalized_features(candidate.mood()))))
+                + FEATURE_WEIGHT * similarity(taste, normalizedFeatures(candidate.mood()))))
             .sorted(Comparator.comparingDouble(Scored::score).reversed())
             .limit(limit)
-            .map(RecommendationService::to_recommended_track)
+            .map(RecommendationService::toRecommendedTrack)
             .toList();
     }
 
-    private static String song_key(ITunesTrack track) {
+    private static String songKey(ITunesTrack track) {
         if(track.getName() == null) return "id:" + track.getId();
-        return track.getArtist_id() + ":" + ITunes.normalize_title(track.getName());
+        return track.getArtist_id() + ":" + ITunes.normalizeTitle(track.getName());
     }
 
-    private static Map<String, Double> fractional_share_of_mapping(List<String> values) {
+    private static Map<String, Double> fractionalShareOfMapping(List<String> values) {
         final Map<String, Double> share = new HashMap<>();
         values.stream().filter(v -> v != null).forEach(v -> share.merge(v, 1.0 / values.size(), Double::sum));
         return share;
     }
 
-    private static double[] normalized_features(ITunesTrackSampleMood mood) {
+    private static double[] normalizedFeatures(ITunesTrackSampleMood mood) {
         return new double[] {
             mood.getValence(),
             mood.getArousal(),
             mood.getDanceability(),
             mood.getAcousticness(),
             mood.getInstrumentalness(),
-            clamp_01(mood.getEnergy()),
-            clamp_01(mood.getBrightness()),
-            clamp_01(mood.getTempo() / MAX_TEMPO),
+            clamp01(mood.getEnergy()),
+            clamp01(mood.getBrightness()),
+            clamp01(mood.getTempo() / MAX_TEMPO),
         };
     }
 
-    private static double[] average_vectors(List<double[]> vectors) {
+    private static double[] averageVectors(List<double[]> vectors) {
         final double[] sum = new double[vectors.get(0).length];
         for(double[] vector : vectors) {
             for(int i = 0; i < sum.length; i++) sum[i] += vector[i];
@@ -134,17 +134,17 @@ public class RecommendationService {
         return 1.0 - Math.sqrt(distance_squared / vec_a.length);
     }
 
-    private static double clamp_01(double value) {
+    private static double clamp01(double value) {
         return Math.max(0.0, Math.min(1.0, value));
     }
 
-    private static RecommendedTrack to_recommended_track(Scored scored) {
+    private static RecommendedTrack toRecommendedTrack(Scored scored) {
         final ITunesTrack track = scored.analyzed().track();
         return new RecommendedTrack(
             track.getId(),
             track.getName(),
             track.getArtist() == null ? null : track.getArtist().getName(),
-            track.getCollection() == null ? null : track.getCollection().get_cleaned_name(),
+            track.getCollection() == null ? null : track.getCollection().getCleanedName(),
             track.getPrimary_genre_name(),
             scored.analyzed().mood().getMood(),
             track.getArtwork_url_100(),

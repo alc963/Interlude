@@ -1,5 +1,6 @@
 import { Pie, PieChart, Tooltip, type TooltipIndex } from 'recharts';
-import { getGenreColor, getMoodColor, type PieSlice } from '../../bridge/types/music';
+import { getGenreColor, getMoodColor } from './colors';
+import type { PieSlice } from './slices';
 
 type MusicPieChartProps = {
   data: PieSlice[];
