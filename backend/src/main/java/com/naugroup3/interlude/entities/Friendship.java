@@ -55,12 +55,12 @@ public class Friendship {
         this.status = Status.PENDING;
     }
 
-    public void accept_friendship() {
+    public void acceptFriendship() {
         this.status = Status.ACCEPTED;
         this.accepted_at = Instant.now();
     }
 
-    public User other_user(Long user_id) {
+    public User otherUser(Long user_id) {
         return user_requested.getId().equals(user_id) ? user_recipient : user_requested;
     }
 }

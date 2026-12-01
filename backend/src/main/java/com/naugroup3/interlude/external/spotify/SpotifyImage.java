@@ -6,7 +6,7 @@ import java.util.List;
 public record SpotifyImage(String url, Integer height, Integer width) {
     private static final int PREFERRED_WIDTH = 300;
 
-    public static String preferred_url(List<SpotifyImage> images) {
+    public static String preferredUrl(List<SpotifyImage> images) {
         if(images == null) return null;
         return images.stream()
             .filter(image -> image != null && image.url() != null)

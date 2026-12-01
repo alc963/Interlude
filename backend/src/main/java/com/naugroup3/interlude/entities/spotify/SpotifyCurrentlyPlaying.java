@@ -49,7 +49,7 @@ public class SpotifyCurrentlyPlaying {
         this.track_name = track.name();
         this.artist_name = track.artists() == null || track.artists().isEmpty() ? null : track.artists().get(0).name();
         this.album_name = track.album() == null ? null : track.album().name();
-        this.album_image_url = track.album() == null ? null : SpotifyImage.preferred_url(track.album().images());
+        this.album_image_url = track.album() == null ? null : SpotifyImage.preferredUrl(track.album().images());
         this.duration_ms = track.durationMs();
         this.progress_ms = progress_ms;
         this.is_playing = is_playing;

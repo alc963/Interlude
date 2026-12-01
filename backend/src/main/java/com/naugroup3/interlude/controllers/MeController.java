@@ -44,40 +44,40 @@ public class MeController {
 
     @GetMapping("/top/tracks")
     public List<TopTrack> topTracks(@RequestParam(defaultValue = "10") int limit, @AuthenticationPrincipal UserDetails principal) {
-        validate_limit(limit);
-        return top_items_service.top_tracks(current_user_service.require_user_id(principal), limit);
+        validateLimit(limit);
+        return top_items_service.topTracks(current_user_service.requireUserId(principal), limit);
     }
 
     @GetMapping("/top/artists")
     public List<TopArtist> topArtists(@RequestParam(defaultValue = "10") int limit, @AuthenticationPrincipal UserDetails principal) {
-        validate_limit(limit);
-        return top_items_service.top_artists(current_user_service.require_user_id(principal), limit);
+        validateLimit(limit);
+        return top_items_service.topArtists(current_user_service.requireUserId(principal), limit);
     }
 
     @GetMapping("/top/artists/summaries")
     public List<TopArtistWithSummary> topArtistSummaries(@RequestParam(defaultValue = "5") int limit, @RequestParam(defaultValue = "3") int summaryLimit, @AuthenticationPrincipal UserDetails principal) {
-        validate_limit(limit);
-        validate_limit(summaryLimit);
-        return top_items_service.top_artist_summaries(current_user_service.require_user_id(principal), limit, summaryLimit);
+        validateLimit(limit);
+        validateLimit(summaryLimit);
+        return top_items_service.topArtistSummaries(current_user_service.requireUserId(principal), limit, summaryLimit);
     }
 
     @GetMapping("/top/albums")
     public List<TopAlbum> topAlbums(@RequestParam(defaultValue = "10") int limit, @AuthenticationPrincipal UserDetails principal) {
-        validate_limit(limit);
-        return top_items_service.top_albums(current_user_service.require_user_id(principal), limit);
+        validateLimit(limit);
+        return top_items_service.topAlbums(current_user_service.requireUserId(principal), limit);
     }
 
     @GetMapping("/top/genres")
     public List<TopGenre> topGenres(@AuthenticationPrincipal UserDetails principal) {
-        return top_items_service.top_genres(current_user_service.require_user_id(principal));
+        return top_items_service.topGenres(current_user_service.requireUserId(principal));
     }
 
     @GetMapping("/top/moods")
     public List<TopMood> topMoods(@AuthenticationPrincipal UserDetails principal) {
-        return top_items_service.top_moods(current_user_service.require_user_id(principal));
+        return top_items_service.topMoods(current_user_service.requireUserId(principal));
     }
 
-    public static void validate_limit(int limit) {
+    public static void validateLimit(int limit) {
         if (limit < 1 || limit > 50) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and 50");
     }
 }

@@ -103,11 +103,11 @@ public final class ITunesCollection {
         this.copyright = collection.getCopyright();
         this.country = collection.getCountry();
         this.currency = collection.getCurrency();
-        this.release_date = Utils.parse_release_date(collection.getReleaseDate());
+        this.release_date = Utils.parseReleaseDate(collection.getReleaseDate());
         this.primary_genre_name = collection.getPrimaryGenreName();
     }
 
-    public String get_cleaned_name() {
+    public String getCleanedName() {
         return this.name.replace(" - Single", "").replace(" - EP", "").replace(" - Album", "");
     }
 }

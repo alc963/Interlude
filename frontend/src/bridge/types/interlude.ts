@@ -60,9 +60,9 @@ export type RecommendedTrack = {
     album: string | null;
     genre: string | null;
     mood: string;
-    artwork_url: string | null;
-    preview_url: string | null;
-    view_url: string;
+    artworkUrl: string | null;
+    previewUrl: string | null;
+    viewUrl: string;
     score: number;
 };
 

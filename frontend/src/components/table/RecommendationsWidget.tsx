@@ -31,15 +31,15 @@ function spotifySearchUrl(track: RecommendedTrack) {
 
 function RecommendationsWidget({ tracks }: { tracks: RecommendedTrack[] }) {
   const rows: RecommendationRow[] = tracks.map((track) => ({
-    pic: track.artwork_url ? (
-      <img className="h-12 w-12 object-cover" src={track.artwork_url} alt={`${track.album ?? track.name} cover`} />
+    pic: track.artworkUrl ? (
+      <img className="h-12 w-12 object-cover" src={track.artworkUrl} alt={`${track.album ?? track.name} cover`} />
     ) : null,
     title: track.name,
     artist: track.artist ?? '',
     album: track.album ?? '',
     mood: track.mood,
-    preview: track.preview_url ? (
-      <audio className="h-8 w-48" controls preload="none" src={track.preview_url} />
+    preview: track.previewUrl ? (
+      <audio className="h-8 w-48" controls preload="none" src={track.previewUrl} />
     ) : null,
     link: (
       <a

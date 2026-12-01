@@ -54,13 +54,13 @@ class TopItemsServiceTest {
         TrackPlays b_track = track("track:b", "artist:b");
         AlbumPlays a_album = album("album:a", "artist:a");
         AlbumPlays b_album = album("album:b", "artist:b");
-        when(recently_played_repo.find_top_artists(1L, PageRequest.of(0, 2))).thenReturn(List.of(a, b));
-        when(recently_played_repo.find_top_tracks_by_artist(1L, "artist:a", PageRequest.of(0, 3))).thenReturn(List.of(a_track));
-        when(recently_played_repo.find_top_tracks_by_artist(1L, "artist:b", PageRequest.of(0, 3))).thenReturn(List.of(b_track));
-        when(recently_played_repo.find_top_albums_by_artist(1L, "artist:a", PageRequest.of(0, 3))).thenReturn(List.of(a_album));
-        when(recently_played_repo.find_top_albums_by_artist(1L, "artist:b", PageRequest.of(0, 3))).thenReturn(List.of(b_album));
+        when(recently_played_repo.findTopArtists(1L, PageRequest.of(0, 2))).thenReturn(List.of(a, b));
+        when(recently_played_repo.findTopTracksByArtist(1L, "artist:a", PageRequest.of(0, 3))).thenReturn(List.of(a_track));
+        when(recently_played_repo.findTopTracksByArtist(1L, "artist:b", PageRequest.of(0, 3))).thenReturn(List.of(b_track));
+        when(recently_played_repo.findTopAlbumsByArtist(1L, "artist:a", PageRequest.of(0, 3))).thenReturn(List.of(a_album));
+        when(recently_played_repo.findTopAlbumsByArtist(1L, "artist:b", PageRequest.of(0, 3))).thenReturn(List.of(b_album));
 
-        List<TopArtistWithSummary> summaries = service.top_artist_summaries(1L, 2, 3);
+        List<TopArtistWithSummary> summaries = service.topArtistSummaries(1L, 2, 3);
 
         assertThat(summaries).extracting(s -> s.artist().id()).containsExactly("artist:a", "artist:b");
         assertThat(summaries.get(0).tracks()).extracting(t -> t.id()).containsExactly("track:a");

@@ -33,6 +33,6 @@ public class RecommendationController {
     ) {
         if(limit < 1 || limit > 50) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "limit must be between 1 and 50");
 
-        return recommendation_service.recommend(current_user_service.require_user_id(principal), limit);
+        return recommendation_service.recommend(current_user_service.requireUserId(principal), limit);
     }
 }

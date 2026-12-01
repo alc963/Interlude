@@ -43,8 +43,8 @@ public class AuthenticationController {
     private final RefreshTokenService refresh_token_service;
 
     @GetMapping("/username-check")
-    public UsernameCheckResponse username_check(@RequestParam String username) {
-        if (!Validator.validate_username(username))
+    public UsernameCheckResponse usernameCheck(@RequestParam String username) {
+        if (!Validator.validateUsername(username))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid username");
         return new UsernameCheckResponse(username_service.exists(username));
     }
@@ -66,7 +66,7 @@ public class AuthenticationController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Email or username already used");
         }
         username_service.insert(user.getUsername());
-        return ResponseEntity.status(HttpStatus.CREATED).body(create_token_response(user));
+        return ResponseEntity.status(HttpStatus.CREATED).body(createTokenResponse(user));
     }
 
     @PostMapping("/login")
@@ -81,15 +81,15 @@ public class AuthenticationController {
 
         final User user = user_repository.findByEmail(request.email())
                 .orElseThrow(() -> new TokenRefreshException("Authenticated user was not found"));
-        return ResponseEntity.ok(create_token_response(user));
+        return ResponseEntity.ok(createTokenResponse(user));
     }
 
     @PostMapping("/refreshtoken")
-    public ResponseEntity<?> refresh_token(@Valid @RequestBody TokenRefreshRequest request) {
+    public ResponseEntity<?> refreshToken(@Valid @RequestBody TokenRefreshRequest request) {
         final RefreshToken refresh_token = refresh_token_service.findByToken(request.refreshToken())
                 .orElseThrow(() -> new TokenRefreshException("Refresh token was not found"));
         refresh_token_service.verifyExpiration(refresh_token);
-        return ResponseEntity.ok(create_token_response(refresh_token.getUser(), refresh_token.getToken()));
+        return ResponseEntity.ok(createTokenResponse(refresh_token.getUser(), refresh_token.getToken()));
     }
 
     @PostMapping("/logout")
@@ -98,13 +98,13 @@ public class AuthenticationController {
         return ResponseEntity.noContent().build();
     }
 
-    private TokenResponse create_token_response(User user) {
+    private TokenResponse createTokenResponse(User user) {
         final RefreshToken refresh_token = refresh_token_service.createRefreshToken(user.getId());
-        return create_token_response(user, refresh_token.getToken());
+        return createTokenResponse(user, refresh_token.getToken());
     }
 
-    private TokenResponse create_token_response(User user, String refresh_token) {
-        return new TokenResponse(jwt_utils.generate_token(user.getEmail()), "Bearer", refresh_token);
+    private TokenResponse createTokenResponse(User user, String refresh_token) {
+        return new TokenResponse(jwt_utils.generateToken(user.getEmail()), "Bearer", refresh_token);
     }
 
 }

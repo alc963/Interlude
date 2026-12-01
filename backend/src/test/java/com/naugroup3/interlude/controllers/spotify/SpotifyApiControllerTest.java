@@ -24,8 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.naugroup3.interlude.external.spotify.CurrentlyPlayingResponse;
 import com.naugroup3.interlude.external.spotify.RecentlyPlayedResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
-import com.naugroup3.interlude.services.Spotify.SpotifyApiClient;
-import com.naugroup3.interlude.services.Spotify.SpotifySessionService;
+import com.naugroup3.interlude.services.spotify.SpotifyApiClient;
+import com.naugroup3.interlude.services.spotify.SpotifySessionService;
 
 @ExtendWith(MockitoExtension.class)
 class SpotifyApiControllerTest {
@@ -45,7 +45,7 @@ class SpotifyApiControllerTest {
         CurrentlyPlayingResponse playback = new CurrentlyPlayingResponse(
             null, null, null, null, null, 5000, true, null, "track");
 
-        when(current_user_service.require_user_id(principal)).thenReturn(7L);
+        when(current_user_service.requireUserId(principal)).thenReturn(7L);
         when(session_service.getUsersValidAccessToken(7L)).thenReturn(Optional.of("access-token"));
         when(api_client.getCurrentlyPlaying("access-token")).thenReturn(playback);
 
@@ -58,7 +58,7 @@ class SpotifyApiControllerTest {
 
     @Test
     void currently_playing_returns_no_content_when_spotify_has_no_active_playback() {
-        when(current_user_service.require_user_id(principal)).thenReturn(7L);
+        when(current_user_service.requireUserId(principal)).thenReturn(7L);
         when(session_service.getUsersValidAccessToken(7L)).thenReturn(Optional.of("access-token"));
         when(api_client.getCurrentlyPlaying("access-token")).thenReturn(null);
 
@@ -70,7 +70,7 @@ class SpotifyApiControllerTest {
 
     @Test
     void currently_playing_rejects_session_without_spotify_tokens() {
-        when(current_user_service.require_user_id(principal)).thenReturn(7L);
+        when(current_user_service.requireUserId(principal)).thenReturn(7L);
         when(session_service.getUsersValidAccessToken(7L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> controller.getCurrentlyPlaying(principal))
@@ -82,7 +82,7 @@ class SpotifyApiControllerTest {
     @Test
     void recently_played_passes_query_through() {
         var recent = new RecentlyPlayedResponse(null, 10, null, null, null, List.of());
-        when(current_user_service.require_user_id(principal)).thenReturn(7L);
+        when(current_user_service.requireUserId(principal)).thenReturn(7L);
         when(session_service.getUsersValidAccessToken(7L)).thenReturn(Optional.of("token"));
         when(api_client.getRecentlyPlayed("token", 10, null, 100L)).thenReturn(recent);
         assertThat(controller.getRecentlyPlayed(10, null, 100L, principal)).isSameAs(recent);

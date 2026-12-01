@@ -38,7 +38,7 @@ class FriendsControllerTest {
 
     @BeforeEach
     void setUp() {
-        when(current_user_service.require_user_id(principal)).thenReturn(1L);
+        when(current_user_service.requireUserId(principal)).thenReturn(1L);
     }
 
     private static User user(Long id, String username) {
@@ -53,7 +53,7 @@ class FriendsControllerTest {
         return friendship;
     }
 
-    private static void assert_status(Runnable call, HttpStatus status) {
+    private static void assertStatus(Runnable call, HttpStatus status) {
         assertThatThrownBy(call::run).isInstanceOfSatisfying(ResponseStatusException.class, ex -> assertThat(ex.getStatusCode()).isEqualTo(status));
     }
 
@@ -62,59 +62,59 @@ class FriendsControllerTest {
         when(user_repository.findById(2L)).thenReturn(Optional.of(user_them));
         between(null);
         when(friendship_repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        assertThat(controller.send_request(2L, principal).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(controller.sendRequest(2L, principal).getStatusCode()).isEqualTo(HttpStatus.CREATED);
     }
 
     @Test
     void send_request_to_self_fails() {
-        assert_status(() -> controller.send_request(1L, principal), HttpStatus.BAD_REQUEST);
+        assertStatus(() -> controller.sendRequest(1L, principal), HttpStatus.BAD_REQUEST);
     }
 
     @Test
     void send_request_twice_conflicts() {
         when(user_repository.findById(2L)).thenReturn(Optional.of(user_them));
         between(new Friendship(user_me, user_them));
-        assert_status(() -> controller.send_request(2L, principal), HttpStatus.CONFLICT);
+        assertStatus(() -> controller.sendRequest(2L, principal), HttpStatus.CONFLICT);
     }
 
     @Test
     void accept_request_accepts_incoming() {
         Friendship request = between(new Friendship(user_them, user_me));
-        controller.accept_request(2L, principal);
+        controller.acceptRequest(2L, principal);
         assertThat(request.getStatus()).isEqualTo(Friendship.Status.ACCEPTED);
     }
 
     @Test
     void accept_request_rejects_own_request() {
         between(new Friendship(user_me, user_them));
-        assert_status(() -> controller.accept_request(2L, principal), HttpStatus.NOT_FOUND);
+        assertStatus(() -> controller.acceptRequest(2L, principal), HttpStatus.NOT_FOUND);
     }
 
     @Test
     void decline_request_deletes_incoming() {
         Friendship request = between(new Friendship(user_them, user_me));
-        controller.decline_request(2L, principal);
+        controller.declineRequest(2L, principal);
         verify(friendship_repository).delete(request);
     }
 
     @Test
     void cancel_request_deletes_outgoing() {
         Friendship request = between(new Friendship(user_me, user_them));
-        controller.cancel_request(2L, principal);
+        controller.cancelRequest(2L, principal);
         verify(friendship_repository).delete(request);
     }
 
     @Test
     void remove_friend_rejects_pending() {
         between(new Friendship(user_me, user_them));
-        assert_status(() -> controller.remove_friend(2L, principal), HttpStatus.NOT_FOUND);
+        assertStatus(() -> controller.removeFriend(2L, principal), HttpStatus.NOT_FOUND);
     }
 
     @Test
     void list_requests_splits_incoming_and_outgoing() {
         User other = user(3L, "user_other");
         when(friendship_repository.findAllForUser(1L, Friendship.Status.PENDING)).thenReturn(List.of(new Friendship(user_them, user_me), new Friendship(user_me, other)));
-        var response = controller.list_requests(principal);
+        var response = controller.listRequests(principal);
         assertThat(response.incoming()).extracting(r -> r.username()).containsExactly("user_them");
         assertThat(response.outgoing()).extracting(r -> r.username()).containsExactly("user_other");
     }

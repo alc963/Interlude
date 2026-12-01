@@ -25,5 +25,5 @@ public interface ServiceIdToITunesTrackRepo extends JpaRepository<ServiceIdToITu
         WHERE s.artist_name IS NOT NULL AND s.album_name IS NOT NULL
             AND NOT EXISTS (SELECT 1 FROM itunes_service_id_to_itunes_track m WHERE m.service_id = s.track_uri)
         """, nativeQuery = true)
-    List<UnmatchedTrack> find_unmatched_spotify_tracks();
+    List<UnmatchedTrack> findUnmatchedSpotifyTracks();
 }

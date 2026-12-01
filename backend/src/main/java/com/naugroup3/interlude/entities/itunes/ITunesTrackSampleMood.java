@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
-import com.naugroup3.interlude.services.MusicAnalyzer.mood_detector.MoodDetector.MoodResult;
-import com.naugroup3.interlude.services.MusicAnalyzer.vibesnet.Vibesnet.MusicAnalytics;
+import com.naugroup3.interlude.services.musicanalyzer.mooddetector.MoodDetector.MoodResult;
+import com.naugroup3.interlude.services.musicanalyzer.vibesnet.Vibesnet.MusicAnalytics;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

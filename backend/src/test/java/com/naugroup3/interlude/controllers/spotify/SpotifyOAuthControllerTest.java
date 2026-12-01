@@ -21,8 +21,8 @@ import org.springframework.web.servlet.view.RedirectView;
 
 import com.naugroup3.interlude.external.spotify.SpotifyTokenResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
-import com.naugroup3.interlude.services.Spotify.SpotifyOAuthService;
-import com.naugroup3.interlude.services.Spotify.SpotifySessionService;
+import com.naugroup3.interlude.services.spotify.SpotifyOAuthService;
+import com.naugroup3.interlude.services.spotify.SpotifySessionService;
 
 import jakarta.servlet.http.HttpSession;
 
@@ -43,7 +43,7 @@ class SpotifyOAuthControllerTest {
 
     @Test
     void login_stores_random_state_and_redirects_to_spotify() {
-        when(current_user_service.require_user_id("jwt")).thenReturn(7L);
+        when(current_user_service.requireUserId("jwt")).thenReturn(7L);
         when(oauth_service.buildAuthorizationUrl(anyString()))
             .thenReturn("https://accounts.spotify.com/authorize");
 

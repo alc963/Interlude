@@ -59,7 +59,7 @@ public class SpotifyRecentlyPlayed {
         this.artist_uri = artist == null ? null : artist.uri();
         this.album_name = track.album() == null ? null : track.album().name();
         this.album_uri = track.album() == null ? null : track.album().uri();
-        this.album_image_url = track.album() == null ? null : SpotifyImage.preferred_url(track.album().images());
+        this.album_image_url = track.album() == null ? null : SpotifyImage.preferredUrl(track.album().images());
         this.duration_ms = track.durationMs();
         this.played_at = played_at;
     }

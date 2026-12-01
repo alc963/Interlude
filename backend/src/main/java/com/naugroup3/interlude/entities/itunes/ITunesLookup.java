@@ -50,7 +50,7 @@ public class ITunesLookup {
         this.status = ITunesLookupStatus.success;
     }
 
-    public void retry_later(Instant now, Instant retry_after, int max_attempts) {
+    public void retryLater(Instant now, Instant retry_after, int max_attempts) {
         this.attempts++;
         this.attempted_at = now;
         this.retry_after = retry_after;

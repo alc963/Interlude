@@ -44,11 +44,11 @@ public class SpotifySession {
 
     public SpotifySession(Long user_id, SpotifyTokenResponse tokens) {
         this.user_id = user_id;
-        apply_tokens(tokens);
+        applyTokens(tokens);
     }
 
     // keep old tokens if no new tokens
-    public void apply_tokens(SpotifyTokenResponse tokens) {
+    public void applyTokens(SpotifyTokenResponse tokens) {
         this.access_token = tokens.accessToken();
         if(tokens.refreshToken() != null)
             this.refresh_token = tokens.refreshToken();

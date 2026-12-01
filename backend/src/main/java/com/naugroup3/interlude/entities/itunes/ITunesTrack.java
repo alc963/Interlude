@@ -112,7 +112,7 @@ public final class ITunesTrack {
         this.is_streamable = track.getIsStreamable();
         this.country = track.getCountry();
         this.currency = track.getCurrency();
-        this.release_date = Utils.parse_release_date(track.getReleaseDate());
+        this.release_date = Utils.parseReleaseDate(track.getReleaseDate());
         this.primary_genre_name = track.getPrimaryGenreName();
     }
 }
