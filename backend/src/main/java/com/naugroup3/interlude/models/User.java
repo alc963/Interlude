@@ -24,7 +24,4 @@ public class User {
     private String email;
     @Column(name = "password_hash", length = 256)
     private String password_hash;
-
-    @Column(name = "spotify_token", length = 512)
-    private String spotify_token;
 }

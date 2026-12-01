@@ -5,7 +5,6 @@ import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedRes
 import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
 import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";
 import type { UserResponse } from "./types/users";
-// import { mockTopArtistSummary } from "./mock_data";
 
 type ApiResponse<T> = Promise<T | Response>;
 
