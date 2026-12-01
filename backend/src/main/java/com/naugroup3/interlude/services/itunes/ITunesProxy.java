@@ -43,11 +43,7 @@ public class ITunesProxy {
     private <Type> Expected<Type, HttpResponse<String>> getApi(String path, Map<String, Object> params, TypeReference<Type> type) {
         final String href = String.format("%s/%s", BASE_URL, path);
         final var request = HttpRequest.newBuilder().GET();
-        try {
-            return Fetch.requestJson(href, params, request, type);
-        } catch (RuntimeException e) {
-            return new Expected.Failure<>(null);
-        }
+        return Fetch.requestJson(href, params, request, type);
     }
 
     private <Result extends ITunesResultBase> Expected<List<Result>, HttpResponse<String>> searchApi(Class<Result> type, String term, ITunesEntity entity, Integer limit) {

@@ -5,7 +5,7 @@ import { ApiBridge } from './bridge/api_bridge'
 import ProfileDropdown from './components/ProfileDropdown'
 
 export default function Layout() {
-  const { authenticated, username } = useAuthenticated();
+  const { authenticated, username, error } = useAuthenticated();
   const spotify = useSpotifyStatus(authenticated);
   const navigate = useNavigate();
 
@@ -22,14 +22,14 @@ export default function Layout() {
           {!authenticated ?
           <>
             <NavLink
-              to="/Login"
+              to="/login"
               className={({ isActive }) =>
                 `text-sm transition-colors ${isActive ? 'text-accent' : 'text-muted hover:text-text'}`
               }
             >
               Log in
             </NavLink>
-            <Link to="/Signup" className="btn-primary !px-4 !py-1.5 text-sm">Sign up</Link>
+            <Link to="/signup" className="btn-primary !px-4 !py-1.5 text-sm">Sign up</Link>
           </>
           :
           <>
@@ -42,6 +42,8 @@ export default function Layout() {
           </>}
         </div>
       </nav>
+
+      {error && <p className="px-6 py-2 text-sm text-muted" role="alert">{error}</p>}
 
       <main className="flex flex-1 flex-col">
         <Outlet context={{ spotify }} />

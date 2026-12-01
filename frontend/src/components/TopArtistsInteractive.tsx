@@ -40,7 +40,7 @@ export default function TopArtistsInteractive({ data }: TopArtistsInteractivePro
   return (
     <div
       style={{ border: '3px #45556c dotted', borderRight: 'none', borderLeft: 'none' }}
-      className="p2 grid grid-cols-[max-content_minmax(0,1fr)]">
+      className="p-2 grid grid-cols-[max-content_minmax(0,1fr)]">
       <div>
         {data.map(({ artist }, index) => (
           <div key={artist.id} className="p-3 grid grid-cols-[min-content_150px_200px] gap-3 cursor-pointer" onClick={() => set_selected_index(index)}>
@@ -54,7 +54,7 @@ export default function TopArtistsInteractive({ data }: TopArtistsInteractivePro
               <img
                 className={`max-w-none transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${index === selected_index ? "w-50" : "w-22.5"}`}
                 src={artist.artworkUrl ?? undefined}
-                alt="artist-image" />
+                alt={`${artist.name} artist image`} />
             </div>
           </div>
         ))}
