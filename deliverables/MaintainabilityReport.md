@@ -332,30 +332,63 @@ One option to weigh: a release date is really a calendar date, and iTunes pads i
 
 ## Security risks
 
-Three issues are serious enough to fix before real users sign up, ahead of any refactoring: the exposed database port, the login token in a URL, and the long-lived tokens in localStorage. I found these by reading the code and the deployment files; nothing was tested against the running app.
+Three issues (S1–S3) are serious enough to fix before real users sign up, ahead of any refactoring: the exposed database port, the login token in a URL, and the long-lived tokens in localStorage. Findings are ordered by severity. I found these by reading the code and the deployment files; nothing was tested against the running app.
 
-| # | Severity | Issue | Where | Fix |
-| --- | --- | --- | --- | --- |
-| S1 | High | Postgres is published on every host interface. Docker opens that port directly, so a host firewall like ufw doesn't block it. The example credentials are `myuser` / `changeme`. Anyone who reaches the port gets password hashes and Spotify tokens. | `docker-compose.yml`: `ports: - "5432:5432"`; `.env.example` | Remove the `ports` entry (the backend uses the internal Docker network), or bind it to `127.0.0.1:5432:5432` |
-| S2 | High | The login JWT is sent in a URL to start the Spotify connection. It ends up in browser history and in the proxy's nginx access logs. | `ApiBridge.spotify_login_url()` builds `/auth/spotify/login?token=...`; `CurrentUserService.require_user_id(String jwt)` | An authenticated `POST` that returns the Spotify authorization URL, with the state and user id kept on the server |
-| S3 | High | Both the access token and the 24-hour refresh token are kept in localStorage. The refresh token is never replaced and is stored in plain text, so one XSS bug or database leak gives a full day of account access. No Content-Security-Policy header is sent. | `bridge/api_bridge.ts`; `AuthenticationController.refresh_token` returns the same token; `models/RefreshToken.token`; `frontend/nginx.conf` | Move the refresh token to an `HttpOnly` cookie, issue a new one on every refresh, store only its hash, and add a CSP header |
-| S4 | Medium | No rate limiting on login, signup or the username check, so passwords can be guessed by brute force. The endpoints also confirm which usernames and emails exist. | `SecurityConfiguration`: `/auth/**` is `permitAll()`; `/auth/username-check`; signup's "Email already used" | Throttle per IP and per account on `/auth/**`; give generic signup errors |
-| S5 | Medium | Sentry is set to send personal data. As far as I know, this makes the SDK include IP addresses and request details it would normally strip, which can include auth headers and the S2 URL. | `application.yml`: `sentry.send-default-pii: true` | Set it to `false` unless it is needed |
-| S6 | Medium | Users' Spotify access and refresh tokens are stored in plain text, giving ongoing access to their listening data if the database leaks. | `models/spotify/SpotifySession` (`spotify_session` table) | Encrypt the token columns; closing S1 limits exposure |
-| S7 | Low | Outbound requests have no timeouts or size limits. A slow or huge preview file can stall the single analysis thread or fill the disk. | `utils/Fetch` (`HttpClient.newHttpClient()`, `download`) | Set connect and request timeouts and a maximum download size |
-| S8 | Low | The Spotify OAuth state is kept in a server session, even though security is configured as stateless. During `docker rollout`, the callback can reach the other backend instance and fail. | `SpotifyOAuthController` (`HttpSession`); `SessionCreationPolicy.STATELESS` | Store the state in the database with an expiry |
-| S9 | Low | Every SQL statement is written to the production logs. | `application.yml`: `spring.jpa.show-sql: true` | Enable it only in a dev profile |
-| S10 | Low | The deploy example logs in to the server as root. | `.secrets.example`: `VPS_USER=root` | A separate deploy user limited to Docker |
+### S1. Postgres is exposed on every host interface
 
-Several things are already done well:
+**Severity: High.** `docker-compose.yml` publishes the database with `ports: - "5432:5432"`. Docker opens that port directly, so a host firewall like ufw doesn't block it. The example credentials in `.env.example` are `myuser` / `changeme`. Anyone who reaches the port gets password hashes and Spotify tokens. Remove the `ports` entry (the backend uses the internal Docker network), or bind it to `127.0.0.1:5432:5432`.
 
-- I found no SQL injection; every query, native ones included, uses bound parameters.
-- The OAuth `state` is random (`SecureRandom`) and checked on the callback.
-- Passwords are hashed with BCrypt.
-- The friend endpoints check that the caller is part of the friendship.
-- CORS only allows listed origins.
-- The public proxy ports are bound to `127.0.0.1`.
-- `AudioDecoder` starts ffmpeg with a plain argument list, not a shell, so file names cannot inject commands.
+### S2. The login JWT is sent in a URL
+
+**Severity: High.** To start the Spotify connection, `ApiBridge.spotify_login_url()` builds `/auth/spotify/login?token=...`, which the backend reads through `CurrentUserService.require_user_id(String jwt)`. The token ends up in browser history and in the proxy's nginx access logs. Replace this with an authenticated `POST` that returns the Spotify authorization URL, with the state and user id kept on the server.
+
+### S3. Long-lived tokens are kept in localStorage
+
+**Severity: High.** `bridge/api_bridge.ts` keeps both the access token and the 24-hour refresh token in localStorage. Several things make a leak worse:
+
+- **No rotation.** `AuthenticationController.refresh_token` returns the same token, so the refresh token is never replaced.
+- **Plain-text storage.** `models/RefreshToken.token` is stored unhashed.
+- **No Content-Security-Policy.** `frontend/nginx.conf` doesn't send the header.
+
+One XSS bug or database leak therefore gives a full day of account access. Move the refresh token to an `HttpOnly` cookie, issue a new one on every refresh, store only its hash, and add a CSP header.
+
+### S4. Authentication endpoints have no rate limiting
+
+**Severity: Medium.** `SecurityConfiguration` marks `/auth/**` as `permitAll()`, and login, signup and the username check have no rate limiting, so passwords can be guessed by brute force. The endpoints also confirm which accounts exist: `/auth/username-check` reveals usernames, and signup's `"Email already used"` reveals emails. Throttle per IP and per account on `/auth/**`, and give generic signup errors.
+
+### S5. Sentry is set to send personal data
+
+**Severity: Medium.** `application.yml` sets `sentry.send-default-pii: true`. As far as I know, this makes the SDK include IP addresses and request details it would normally strip, which can include auth headers and the URL in S2. Set it to `false` unless it is needed.
+
+### S6. Spotify tokens are stored in plain text
+
+**Severity: Medium.** `models/spotify/SpotifySession` (the `spotify_session` table) holds users' Spotify access and refresh tokens unencrypted, giving ongoing access to their listening data if the database leaks. Encrypt the token columns. Closing S1 also limits the exposure.
+
+### S7. Outbound requests have no timeouts or size limits
+
+**Severity: Low.** `utils/Fetch` uses a default client (`HttpClient.newHttpClient()`), and `download` accepts a file of any size. A slow or huge preview file can stall the single analysis thread or fill the disk. Set connect and request timeouts and a maximum download size.
+
+### S8. The Spotify OAuth state is kept in a server session
+
+**Severity: Low.** `SpotifyOAuthController` stores the state in an `HttpSession`, even though security is configured with `SessionCreationPolicy.STATELESS`. During `docker rollout`, the callback can reach the other backend instance and fail. Store the state in the database with an expiry.
+
+### S9. Every SQL statement is written to the production logs
+
+**Severity: Low.** `application.yml` sets `spring.jpa.show-sql: true` for every environment. Enable it only in a dev profile.
+
+### S10. The deploy example logs in as root
+
+**Severity: Low.** `.secrets.example` sets `VPS_USER=root`, so deployments log in to the server as root. Use a separate deploy user limited to Docker.
+
+### What is already done well
+
+- **SQL injection.** I found none; every query, native ones included, uses bound parameters.
+- **OAuth state.** It is random (`SecureRandom`) and checked on the callback.
+- **Passwords.** They are hashed with BCrypt.
+- **Friend endpoints.** They check that the caller is part of the friendship.
+- **CORS.** Only listed origins are allowed.
+- **Proxy ports.** The public proxy ports are bound to `127.0.0.1`.
+- **Command injection.** `AudioDecoder` starts ffmpeg with a plain argument list, not a shell, so file names cannot inject commands.
 
 Open stats and user listing are intended for the MVP (see D3).
 
