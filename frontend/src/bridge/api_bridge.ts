@@ -33,6 +33,9 @@ function clear_auth() {
     local_storage_remove(JWT_LOCAL_STORAGE_KEY);
 };
 
+// concurrent callers share one refresh, so a new JWT is only announced once
+let pending_refresh: Promise<boolean> | null = null;
+
 export const ApiBridge = {
     jwt: null as string | null,
 
@@ -54,6 +57,11 @@ export const ApiBridge = {
             return true;
         }
 
+        pending_refresh ??= ApiBridge.refresh().finally(() => { pending_refresh = null; });
+        return await pending_refresh;
+    },
+
+    async refresh(): Promise<boolean> {
         const refresh_token = local_storage_get(REFRESH_TOKEN_LOCAL_STORAGE_KEY);
         if (!refresh_token) {
             clear_auth();
