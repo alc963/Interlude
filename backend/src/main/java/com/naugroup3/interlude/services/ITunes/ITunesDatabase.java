@@ -67,10 +67,6 @@ public class ITunesDatabase {
         return service_id_to_itunes_track_repo.findById(service_id);
     }
 
-    public List<ITunesTrack> unprocessed_track() {
-        return track_repo.find_unprocessed_tracks();
-    }
-
     public List<UnmatchedTrack> unmatched_spotify_tracks() {
         return service_id_to_itunes_track_repo.find_unmatched_spotify_tracks();
     }

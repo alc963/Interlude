@@ -51,10 +51,6 @@ public class ITunes {
         this.analyzer = analyzer;
     }
 
-    public void enqueue_all_unprocessed_tracks() {
-        this.database.unprocessed_track().forEach(analyzer::enqueue);
-    }
-
     @EventListener
     public void on_spotify_tracks_fetched(SpotifyTracksFetchedEvent event) {
         event.tracks().forEach(track -> resolve(to_generic_track(track)));
