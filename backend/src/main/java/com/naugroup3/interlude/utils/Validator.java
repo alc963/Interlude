@@ -8,7 +8,7 @@ public final class Validator {
 
     private Validator() {}
 
-    public static boolean validate_username(String username) {
+    public static boolean validateUsername(String username) {
         return username != null && USERNAME_PATTERN.matcher(username).matches();
     }
 }

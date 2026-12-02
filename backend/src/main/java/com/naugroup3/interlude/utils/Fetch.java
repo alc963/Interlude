@@ -19,15 +19,16 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.naugroup3.interlude.models.itunes.ITunesResultBase;
-import com.naugroup3.interlude.models.itunes.ITunesResultDeserializer;
+
+import com.naugroup3.interlude.external.itunes.ITunesResultBase;
+import com.naugroup3.interlude.external.itunes.ITunesResultDeserializer;
 
 public class Fetch {
     private static final ObjectMapper object_mapper = new ObjectMapper()
         .registerModule(new SimpleModule().addDeserializer(ITunesResultBase.class, new ITunesResultDeserializer()));
     private static final HttpClient client = HttpClient.newHttpClient();
 
-    private static String encode_params(Map<String, Object> params) {
+    private static String encodeParams(Map<String, Object> params) {
         final List<String> encoded_params = new ArrayList<>();
         for(Map.Entry<String, Object> entry : params.entrySet()) {
             final Object evalue = entry.getValue();
@@ -44,11 +45,14 @@ public class Fetch {
         return String.join("&", encoded_params);
     }
 
-    private static HttpResponse<String> send_request(HttpRequest request) {
+    private static HttpResponse<String> sendRequest(HttpRequest request) {
         try {
             final HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
             return response;
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException e) {
+            return null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
             return null;
         }
     } 
@@ -67,19 +71,20 @@ public class Fetch {
 
     public static HttpResponse<String> request(String base_url, Map<String, Object> params, HttpRequest.Builder request_builder) {
         final HttpRequest request = request_builder
-            .uri(URI.create(String.format("%s?%s", base_url, encode_params(params))))
+            .uri(URI.create(String.format("%s?%s", base_url, encodeParams(params))))
             .build();
-        return send_request(request);
+        return sendRequest(request);
     }
     public static HttpResponse<String> request(String base_url, HttpRequest.Builder request_builder) {
         return request(base_url, new HashMap<>(), request_builder);
     }
 
-    public static <T> Expected<T, HttpResponse<String>> request_json(
+    public static <T> Expected<T, HttpResponse<String>> requestJson(
             String base_url, Map<String, Object> params, 
             HttpRequest.Builder request_builder, TypeReference<T> type) {
         request_builder.header("Accept", "application/json");
         final HttpResponse<String> response = request(base_url, params, request_builder);
+        if (response == null) return new Expected.Failure<>(null);
         try {
             final T value = object_mapper.readValue(response.body(), type);
             return new Expected.Success<>(value);
@@ -87,7 +92,7 @@ public class Fetch {
             return new Expected.Failure<>(response);
         }
     }
-    public static <T> Expected<T, HttpResponse<String>> request_json(String base_url, HttpRequest.Builder request_builder, TypeReference<T> type) {
-        return request_json(base_url, new HashMap<>(), request_builder, type);
+    public static <T> Expected<T, HttpResponse<String>> requestJson(String base_url, HttpRequest.Builder request_builder, TypeReference<T> type) {
+        return requestJson(base_url, new HashMap<>(), request_builder, type);
     }
 }

@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router'
-import useAuthenticated from './hooks/useAuthenticated'
+import RequireAuth from './auth/RequireAuth'
+import useAuth from './hooks/useAuth'
 /* pages and layout */
 import Layout from './layout'
 import Hero from './pages/Hero'
@@ -12,8 +13,9 @@ import Settings from './pages/Settings'
 import UserProfile from './pages/UserProfile'
 
 function GetHomePage() {
-  const { authenticated } = useAuthenticated();
-  return authenticated ? <Dashboard /> : <Hero />;
+  const { status } = useAuth();
+  if(status === 'loading') return null;
+  return status === 'authenticated' ? <Dashboard /> : <Hero />;
 }
 
 const router = createBrowserRouter([
@@ -24,11 +26,16 @@ const router = createBrowserRouter([
       { index: true, Component: GetHomePage },
       { path: '/login', Component: Login },
       { path: '/signup', Component: Signup },
-      { path: '/dashboard', Component: Dashboard },
-      { path: '/connect', Component: Connect },
-      { path: '/friends', Component: Friends },
-      { path: '/settings', Component: Settings },
-      { path: '/users/:username', Component: UserProfile }
+      {
+        Component: RequireAuth,
+        children: [
+          { path: '/dashboard', Component: Dashboard },
+          { path: '/connect', Component: Connect },
+          { path: '/friends', Component: Friends },
+          { path: '/settings', Component: Settings },
+          { path: '/users/:username', Component: UserProfile }
+        ],
+      },
     ],
   },
 ])

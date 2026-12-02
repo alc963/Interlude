@@ -68,8 +68,11 @@ export default function Friends() {
 
 	async function run_friendship_action(id: number, action: (id: number) => Promise<void>) {
 		set_acting_id(id);
-		await action(id);
-		set_acting_id(null);
+		try {
+			await action(id);
+		} finally {
+			set_acting_id(null);
+		}
 	}
 
 	function ActionButton(

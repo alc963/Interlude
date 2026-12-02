@@ -24,7 +24,7 @@ public class JWTUtils {
         return Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generate_token(String username) {
+    public String generateToken(String username) {
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())
@@ -33,7 +33,7 @@ public class JWTUtils {
                 .compact();
     }
 
-    private Claims get_token_body(String token) {
+    private Claims getTokenBody(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
                 .build()
@@ -41,17 +41,17 @@ public class JWTUtils {
                 .getBody();
     }
 
-    public String extract_email(String token) {
-        return get_token_body(token).getSubject();
+    public String extractEmail(String token) {
+        return getTokenBody(token).getSubject();
     }
 
-    private boolean is_token_expired(String token) {
-        final Date expiration = get_token_body(token).getExpiration();
+    private boolean isTokenExpired(String token) {
+        final Date expiration = getTokenBody(token).getExpiration();
         return expiration.before(new Date());
     }
 
-    public boolean validate_token(String token, UserDetails user_details) {
-        final String username = extract_email(token);
-        return (username.equals(user_details.getUsername()) && !is_token_expired(token));
+    public boolean validateToken(String token, UserDetails user_details) {
+        final String username = extractEmail(token);
+        return (username.equals(user_details.getUsername()) && !isTokenExpired(token));
     }
 }

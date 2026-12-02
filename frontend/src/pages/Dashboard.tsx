@@ -2,16 +2,16 @@ import { useOutletContext } from 'react-router';
 import { ApiBridge } from '../bridge/api_bridge';
 import type { SpotifyStatus } from '../hooks/useSpotifyStatus';
 import StatsView from '../components/StatsView';
-import useAuthenticated from '../hooks/useAuthenticated';
+import useAuth from '../hooks/useAuth';
 import PageTitle from '../components/PageTitle';
 
 function Dashboard() {
-  const { username } = useAuthenticated();
+  const { user } = useAuth();
   const { spotify } = useOutletContext<{ spotify: SpotifyStatus }>();
   return (
     <main>
       <PageTitle title="Dashboard" />
-      <h1 className="mx-5 my-5 text-3xl font-bold">Welcome back<span className='text-accent'> {username}</span>!</h1>
+      <h1 className="mx-5 my-5 text-3xl font-bold">Welcome back<span className='text-accent'> {user?.username}</span>!</h1>
       {spotify === 'disconnected' ? (
         <div className="px-4 sm:px-[10%]">
           <section className="rounded-2xl border border-line bg-surface p-6 text-center">

@@ -10,11 +10,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.naugroup3.interlude.models.spotify.CurrentlyPlayingResponse;
-import com.naugroup3.interlude.models.spotify.RecentlyPlayedResponse;
+import com.naugroup3.interlude.external.spotify.CurrentlyPlayingResponse;
+import com.naugroup3.interlude.external.spotify.RecentlyPlayedResponse;
 import com.naugroup3.interlude.services.CurrentUserService;
-import com.naugroup3.interlude.services.Spotify.SpotifyApiClient;
-import com.naugroup3.interlude.services.Spotify.SpotifySessionService;
+import com.naugroup3.interlude.services.spotify.SpotifyApiClient;
+import com.naugroup3.interlude.services.spotify.SpotifySessionService;
 
 @RestController 
 @RequestMapping("/spotify")
@@ -60,7 +60,7 @@ public class SpotifyApiController {
     }
 
     private String requireAccessToken(UserDetails principal) {
-        Long userId = currentUserService.require_user_id(principal);
+        Long userId = currentUserService.requireUserId(principal);
         return spotifySessionService.getUsersValidAccessToken(userId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Connect Spotify first"));
     }

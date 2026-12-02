@@ -1,11 +1,10 @@
 import { local_storage_get, local_storage_remove, local_storage_set } from "./local_storage";
 import type { AuthTokenResponse, LoginRequest, LoginResponse, MeResponse, SignupRequest, SignupResponse, UsernameCheckResponse } from "./types/auth";
-import { jwt_expired } from "./validator";
+import { jwt_expired } from "./jwt";
 import type { CurrentlyPlayingResponse, RecentlyPlayedRequest, RecentlyPlayedResponse } from "./types/spotify";
-import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummaryRequest, TopArtistSummaryResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
+import type { RecommendationsRequest, RecommendationsResponse, TopAlbumsResponse, TopArtistSummariesRequest, TopArtistSummariesResponse, TopArtistsResponse, TopGenresResponse, TopItemsRequest, TopMoodsResponse, TopTracksResponse } from "./types/interlude";
 import type { FriendRequestResponse, FriendResponse, PendingRequestsResponse } from "./types/friends";
 import type { UserResponse } from "./types/users";
-// import { mockTopArtistSummary } from "./mock_data";
 
 type ApiResponse<T> = Promise<T | Response>;
 
@@ -34,6 +33,9 @@ function clear_auth() {
     local_storage_remove(JWT_LOCAL_STORAGE_KEY);
 };
 
+// concurrent callers share one refresh, so a new JWT is only announced once
+let pending_refresh: Promise<boolean> | null = null;
+
 export const ApiBridge = {
     jwt: null as string | null,
 
@@ -55,6 +57,11 @@ export const ApiBridge = {
             return true;
         }
 
+        pending_refresh ??= ApiBridge.refresh().finally(() => { pending_refresh = null; });
+        return await pending_refresh;
+    },
+
+    async refresh(): Promise<boolean> {
         const refresh_token = local_storage_get(REFRESH_TOKEN_LOCAL_STORAGE_KEY);
         if (!refresh_token) {
             clear_auth();
@@ -219,8 +226,9 @@ export const ApiBridge = {
         return ApiBridge.get<TopAlbumsResponse>(`${top_path(username)}/albums`, clean_request(request));
     },
 
-    top_artist_summary(request: TopArtistSummaryRequest, username?: string) {
-        return ApiBridge.get<TopArtistSummaryResponse>(`${top_path(username)}/artists/summary`, clean_request(request));
+    // top artists with each one's top tracks and albums, in a single request
+    top_artist_summaries(request: TopArtistSummariesRequest = {}, username?: string) {
+        return ApiBridge.get<TopArtistSummariesResponse>(`${top_path(username)}/artists/summaries`, clean_request(request));
     },
 
     // returns every mood the user has listened to, so the chart can fold the tail into "Other"
